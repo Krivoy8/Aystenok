@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запись на занятия — АИСТЁНОК</title>
+  <meta name="description" content="Записать ребёнка в центр детского развития «АИСТЁНОК»: выберите направление и педагога, оставьте заявку. Киселёвск, ул. Сандалова, 18.">
+  <meta property="og:title" content="Запись на занятия — АИСТЁНОК">
+  <meta property="og:description" content="Выберите направление и педагога, оставьте заявку на занятия. Киселёвск, ул. Сандалова, 18.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo.jpg">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="enroll">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="АИСТЁНОК — на главную">
+        <img class="brand-logo" src="assets/logo.jpg" alt="Логотип центра «АИСТЁНОК»">
+        <span class="brand-text">
+          <span class="brand-name">АИСТЁНОК</span>
+          <span class="brand-sub">центр детского развития</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="index.html#services" data-nav="services">Занятия</a>
+        <a href="index.html#teachers" data-nav="teachers">Педагоги</a>
+        <a href="index.html#prices" data-nav="prices">Цены</a>
+        <a href="news.html" data-nav="news">Новости</a>
+        <a href="enroll.html" data-nav="enroll">Запись</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+79511841792" data-phone>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>8 (951) 184-17-92</span>
+        </a>
+        <a class="btn btn--sm" href="enroll.html">Записаться</a>
+        <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Главная</a><span>/</span><span>Запись</span></div>
+        <h1>Записать ребёнка</h1>
+        <p>Оставьте заявку — администратор перезвонит, уточнит возраст и подберёт удобное время. Это займёт около минуты.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="enroll-layout">
+          <!-- Форма -->
+          <div class="form-card">
+            <div id="formWrap">
+              <h2>Заявка на занятие</h2>
+              <p class="form-card__sub">Поля со звёздочкой обязательны. Данные нужны только для связи и записи.</p>
+
+              <form id="enrollForm" novalidate>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="parentName">Ваше имя <span class="req">*</span></label>
+                    <input id="parentName" name="parentName" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+                    <span class="field-error">Укажите имя</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="phone">Телефон <span class="req">*</span></label>
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required>
+                    <span class="field-error">Укажите телефон для связи</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="childName">Имя ребёнка <span class="req">*</span></label>
+                    <input id="childName" name="childName" type="text" placeholder="Например, Миша" required>
+                    <span class="field-error">Укажите имя ребёнка</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="childAge">Возраст ребёнка <span class="req">*</span></label>
+                    <input id="childAge" name="childAge" type="text" placeholder="Например, 4 года" required>
+                    <span class="field-error">Укажите возраст</span>
+                  </div>
+
+                  <div class="field field--full">
+                    <label for="direction">Направление <span class="req">*</span></label>
+                    <select id="direction" name="direction" required>
+                      <option value="">Выберите занятие</option>
+                    </select>
+                    <span class="field-error">Выберите направление</span>
+                  </div>
+
+                  <div class="field field--full">
+                    <label for="teacher">Педагог</label>
+                    <select id="teacher" name="teacher">
+                      <option value="">Любой свободный педагог</option>
+                    </select>
+                    <span class="field-hint" id="teacherHint">Если сомневаетесь — оставьте «Любой», мы подскажем.</span>
+                  </div>
+
+                  <div class="field field--full">
+                    <label for="preferredTime">Удобное время занятий</label>
+                    <input id="preferredTime" name="preferredTime" type="text" placeholder="Например, будни после 17:00 или суббота утром">
+                  </div>
+
+                  <div class="field field--full">
+                    <label for="comment">Комментарий</label>
+                    <textarea id="comment" name="comment" placeholder="Что важно знать о ребёнке? Особенности, пожелания, вопросы"></textarea>
+                  </div>
+
+                  <div class="field field--full" id="consent">
+                    <label class="checkbox">
+                      <input id="consentCheck" name="consent" type="checkbox" required>
+                      <span>Согласен(на) на обработку персональных данных для связи и записи на занятия. <a href="privacy.html">Политика конфиденциальности</a></span>
+                    </label>
+                    <span class="field-error">Без согласия мы не сможем принять заявку</span>
+                  </div>
+                </div>
+
+                <div class="form-submit">
+                  <button class="btn btn--block" type="submit" id="submitBtn">
+                    Отправить заявку
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+                <div class="form-note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  <span>Мы не передаём данные третьим лицам и не отправляем рекламу.</span>
+                </div>
+              </form>
+            </div>
+
+            <!-- Успех -->
+            <div class="success-panel" id="successPanel" role="status" aria-live="polite">
+              <div class="success-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+              </div>
+              <h3>Заявка отправлена!</h3>
+              <p>Спасибо! Администратор центра свяжется с вами в ближайшее время, чтобы подтвердить запись и ответить на вопросы.</p>
+              <div class="success-number" id="successNumber">№ —</div>
+              <p style="font-size:13px">Если удобнее позвонить — <a href="tel:+79511841792" data-phone style="font-weight:900;color:var(--purple-dark)">8 (951) 184-17-92</a>.</p>
+              <div class="success-actions">
+                <button class="btn btn--ghost btn--sm" type="button" id="againBtn">Записать ещё одного ребёнка</button>
+                <a class="btn btn--sm" href="index.html">На главную</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Боковая колонка -->
+          <aside class="form-aside">
+            <div class="aside-card aside-card--accent">
+              <h3>Как проходит запись</h3>
+              <div class="steps">
+                <div class="step">
+                  <span class="step__num">1</span>
+                  <div><strong>Оставляете заявку</strong><span>Выбираете занятие и удобное время</span></div>
+                </div>
+                <div class="step">
+                  <span class="step__num">2</span>
+                  <div><strong>Мы перезваниваем</strong><span>Уточняем возраст и свободные места</span></div>
+                </div>
+                <div class="step">
+                  <span class="step__num">3</span>
+                  <div><strong>Приходите знакомиться</strong><span>Показываем центр и знакомим с педагогом</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="aside-card">
+              <h3>Контакты</h3>
+              <div class="aside-contact">
+                <a href="tel:+79511841792" data-phone>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span>8 (951) 184-17-92<small>ежедневно, по записи</small></span>
+                </a>
+                <a href="https://yandex.ru/maps/?text=Киселёвск%20улица%20Сандалова%2018" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>ул. Сандалова, 18<small>1 этаж, Киселёвск</small></span>
+                </a>
+                <a href="https://vk.com/club231002199" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 7L2 7"/></svg>
+                  <span>Сообщество ВКонтакте<small>новости и фото</small></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="aside-card">
+              <h3>Педагоги</h3>
+              <div class="teacher-pick" id="teacherPick"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Педагоги и стоимость на странице записи -->
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-head__text">
+            <span class="eyebrow">Педагоги и цены</span>
+            <h2 class="section-title">К кому можно <span class="text-gradient">записаться</span></h2>
+            <p class="section-lead">Нажмите «Записаться» — педагог подставится в форму автоматически.</p>
+          </div>
+        </div>
+        <div class="teachers-grid" id="enrollTeachers"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.jpg" alt="Логотип «АИСТЁНОК»">
+            <span class="brand-text">
+              <span class="brand-name">АИСТЁНОК</span>
+              <span class="brand-sub">центр детского развития</span>
+            </span>
+          </a>
+          <p>Помогаем детям расти, общаться и учиться с радостью. Киселёвск, ул. Сандалова, 18 (1 этаж).</p>
+        </div>
+        <div>
+          <div class="footer-title">Разделы</div>
+          <div class="footer-links">
+            <a href="index.html#services">Занятия</a>
+            <a href="index.html#teachers">Педагоги</a>
+            <a href="index.html#prices">Цены</a>
+            <a href="news.html">Новости</a>
+            <a href="enroll.html">Запись</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Документы</div>
+          <div class="footer-links">
+            <a href="privacy.html">Политика конфиденциальности</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Контакты</div>
+          <div class="footer-contact">
+            <a class="footer-contact__item" href="tel:+79511841792" data-phone>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>8 (951) 184-17-92<small>звонки и запись</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://yandex.ru/maps/?text=Киселёвск%20улица%20Сандалова%2018" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>ул. Сандалова, 18<small>1 этаж, Киселёвск</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://vk.com/club231002199" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 7L2 7"/></svg>
+              <span>Мы во ВКонтакте<small>новости и фотографии</small></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Центр детского развития «АИСТЁНОК»</span>
+        <span>Сделано с заботой о детях · <a href="https://vk.com/club231002199" target="_blank" rel="noopener">наш VK</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/enroll.js"></script>
+</body>
+</html>

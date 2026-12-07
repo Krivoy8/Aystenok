@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новости — АИСТЁНОК</title>
+  <meta name="description" content="Новости центра детского развития «АИСТЁНОК»: мастер-классы, праздники, наборы в группы и жизнь центра. Дублируем публикации из сообщества ВКонтакте.">
+  <meta property="og:title" content="Новости — АИСТЁНОК">
+  <meta property="og:description" content="Мастер-классы, праздники, наборы в группы и жизнь центра. Дублируем публикации из сообщества ВКонтакте.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo.jpg">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="news">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="АИСТЁНОК — на главную">
+        <img class="brand-logo" src="assets/logo.jpg" alt="Логотип центра «АИСТЁНОК»">
+        <span class="brand-text">
+          <span class="brand-name">АИСТЁНОК</span>
+          <span class="brand-sub">центр детского развития</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="index.html#services" data-nav="services">Занятия</a>
+        <a href="index.html#teachers" data-nav="teachers">Педагоги</a>
+        <a href="index.html#prices" data-nav="prices">Цены</a>
+        <a href="news.html" data-nav="news">Новости</a>
+        <a href="enroll.html" data-nav="enroll">Запись</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+79511841792" data-phone>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>8 (951) 184-17-92</span>
+        </a>
+        <a class="btn btn--sm" href="enroll.html">Записаться</a>
+        <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero page-hero--with-action">
+      <div class="container page-hero__row">
+        <div>
+          <div class="breadcrumbs"><a href="index.html">Главная</a><span>/</span><span>Новости</span></div>
+          <h1>Новости центра</h1>
+          <p>Мастер-классы, праздники, наборы в группы и маленькие победы. Мы дублируем публикации из нашего сообщества ВКонтакте.</p>
+        </div>
+        <a class="btn btn--ghost" href="https://vk.com/club231002199" target="_blank" rel="noopener">
+          Открыть VK
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="news-toolbar">
+          <div class="filters" id="newsFilters">
+            <button class="filter-chip is-active" type="button" data-filter="all">Все</button>
+            <button class="filter-chip" type="button" data-filter="Мастер-классы">Мастер-классы</button>
+            <button class="filter-chip" type="button" data-filter="Набор">Набор</button>
+            <button class="filter-chip" type="button" data-filter="Праздники">Праздники</button>
+            <button class="filter-chip" type="button" data-filter="Занятия">Занятия</button>
+            <button class="filter-chip" type="button" data-filter="Розыгрыши">Розыгрыши</button>
+            <button class="filter-chip" type="button" data-filter="Жизнь центра">Жизнь центра</button>
+          </div>
+          <div class="news-count" id="newsCount"></div>
+        </div>
+
+        <div class="news-grid" id="newsGrid"></div>
+
+        <div class="news-empty" id="newsEmpty">
+          <div class="news-empty__icon">🗂️</div>
+          <p>В этой рубрике пока нет новостей.</p>
+        </div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn--ghost" type="button" id="loadMoreBtn">Показать ещё</button>
+        </div>
+
+        <div class="vk-note">
+          <div class="vk-note__text">
+            <span class="vk-note__icon">VK</span>
+            <div>
+              <strong>Все новости — в нашем сообществе</strong>
+              <span>Там фотографии, афиши и анонсы мероприятий. Присоединяйтесь!</span>
+            </div>
+          </div>
+          <a class="btn btn--sm" href="https://vk.com/club231002199" target="_blank" rel="noopener">Подписаться</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно новости -->
+  <div class="modal" id="newsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__overlay" data-close-modal></div>
+    <div class="modal__dialog">
+      <button class="modal__close" type="button" aria-label="Закрыть" data-close-modal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="modal__media" id="modalMedia"></div>
+      <div class="modal__body">
+        <div class="modal__meta">
+          <span class="news-tag" style="position:static" id="modalTag">Новости</span>
+          <span class="news-date" id="modalDate"></span>
+        </div>
+        <h2 id="modalTitle"></h2>
+        <p class="modal__text" id="modalText"></p>
+        <div class="modal__actions">
+          <a class="btn btn--sm" href="enroll.html">Записаться на занятие</a>
+          <a class="btn btn--sm btn--ghost" id="modalVk" href="https://vk.com/club231002199" target="_blank" rel="noopener">Открыть пост в VK</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.jpg" alt="Логотип «АИСТЁНОК»">
+            <span class="brand-text">
+              <span class="brand-name">АИСТЁНОК</span>
+              <span class="brand-sub">центр детского развития</span>
+            </span>
+          </a>
+          <p>Помогаем детям расти, общаться и учиться с радостью. Киселёвск, ул. Сандалова, 18 (1 этаж).</p>
+        </div>
+        <div>
+          <div class="footer-title">Разделы</div>
+          <div class="footer-links">
+            <a href="index.html#services">Занятия</a>
+            <a href="index.html#teachers">Педагоги</a>
+            <a href="index.html#prices">Цены</a>
+            <a href="news.html">Новости</a>
+            <a href="enroll.html">Запись</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Документы</div>
+          <div class="footer-links">
+            <a href="privacy.html">Политика конфиденциальности</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Контакты</div>
+          <div class="footer-contact">
+            <a class="footer-contact__item" href="tel:+79511841792" data-phone>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>8 (951) 184-17-92<small>звонки и запись</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://yandex.ru/maps/?text=Киселёвск%20улица%20Сандалова%2018" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>ул. Сандалова, 18<small>1 этаж, Киселёвск</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://vk.com/club231002199" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 7L2 7"/></svg>
+              <span>Мы во ВКонтакте<small>новости и фотографии</small></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Центр детского развития «АИСТЁНОК»</span>
+        <span>Сделано с заботой о детях · <a href="https://vk.com/club231002199" target="_blank" rel="noopener">наш VK</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/news-data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/news.js"></script>
+</body>
+</html>
