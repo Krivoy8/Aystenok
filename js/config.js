@@ -26,7 +26,7 @@ window.AISTENOK_CONFIG = {
     provider: 'web3forms',
 
     /* Ключ доступа Web3Forms (UUID, приходит на почту после регистрации). */
-    web3formsAccessKey: '',
+    web3formsAccessKey: '70b0de2b-9fc5-42de-b436-c23fab7f6282',
 
     /* EmailJS — заполните, если provider: 'emailjs'. */
     emailjs: {
