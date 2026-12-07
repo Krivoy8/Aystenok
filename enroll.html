@@ -99,11 +99,10 @@
                   </div>
 
                   <div class="field field--full">
-                    <label for="teacher">Педагог</label>
-                    <select id="teacher" name="teacher">
-                      <option value="">Любой свободный педагог</option>
-                    </select>
-                    <span class="field-hint" id="teacherHint">Если сомневаетесь — оставьте «Любой», мы подскажем.</span>
+                    <label id="teacherLabel">Педагог</label>
+                    <div class="teacher-slider" id="teacherPick" role="listbox" aria-labelledby="teacherLabel"></div>
+                    <input type="hidden" id="teacher" name="teacher" value="">
+                    <span class="field-hint" id="teacherHint">Лентой можно листать вбок. Если сомневаетесь — оставьте «Любой».</span>
                   </div>
 
                   <div class="field field--full">
@@ -190,11 +189,6 @@
                   <span>Сообщество ВКонтакте<small>новости и фото</small></span>
                 </a>
               </div>
-            </div>
-
-            <div class="aside-card">
-              <h3>Педагоги</h3>
-              <div class="teacher-pick" id="teacherPick"></div>
             </div>
           </aside>
         </div>
