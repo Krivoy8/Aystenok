@@ -650,6 +650,9 @@ h2.section-title {
 .teacher-price strong { display: block; font-size: 19px; font-weight: 900; line-height: 1.1; }
 .teacher-price span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
 
+/* Кнопка «Подробнее» — только для мобильной версии */
+.teacher-more { display: none; width: 100%; margin-top: 12px; }
+
 /* ============ Цены ============ */
 .prices-panel {
   border: 1px solid var(--line);
@@ -1189,6 +1192,27 @@ h2.section-title {
 }
 .modal__close svg { width: 20px; height: 20px; }
 
+/* Модальное окно педагога (мобильная версия) */
+.teacher-modal .modal__media img { height: 340px; object-position: center 16%; }
+.teacher-modal .teacher-role { margin-bottom: 8px; }
+.teacher-modal .teacher-helps { margin: 16px 0 0; }
+.teacher-modal .teacher-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.teacher-modal .teacher-price strong { display: inline; font-size: 22px; }
+.teacher-modal .teacher-price span { font-size: 13px; }
+
+/* На широких экранах модалка педагога недоступна (кнопка скрыта) */
+@media (min-width: 721px) {
+  .teacher-modal { display: none !important; }
+}
+
 /* ============ Правовые страницы ============ */
 .legal-layout { max-width: 880px; margin: 0 auto; }
 
@@ -1451,6 +1475,10 @@ h2.section-title {
   .teacher-price strong { font-size: 15px; }
   .teacher-footer { gap: 8px; flex-wrap: wrap; }
   .teacher-footer .btn { flex: 1; }
+  /* Компактная карточка: только 2 главных преимущества и первое предложение описания */
+  .teacher-helps li:nth-child(n+3) { display: none; }
+  .teacher-about__rest { display: none; }
+  .teacher-more { display: inline-flex; }
   .trust-grid { grid-template-columns: 1fr; }
   .trust-item { border-left: 0; border-bottom: 1px solid var(--line); }
   .trust-item:last-child { border-bottom: 0; }
@@ -1467,6 +1495,7 @@ h2.section-title {
   .admin-stats { grid-template-columns: 1fr; }
   .modal__body { padding: 22px 20px 26px; }
   .modal__media img { height: 260px; }
+  .teacher-modal .modal__media img { height: 230px; }
   .float-chip { padding: 9px 12px; font-size: 11.5px; }
   .float-chip__icon { width: 30px; height: 30px; font-size: 15px; }
   .float-chip--2 { right: -1%; }
