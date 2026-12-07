@@ -152,6 +152,24 @@
     return lines.join('\n');
   }
 
+  /* Обычный текст для письма на почту. */
+  function buildPlainMessage(payload, ref) {
+    const lines = [];
+    lines.push('Новая заявка с сайта «АИСТЁНОК»');
+    lines.push('');
+    lines.push('Родитель: ' + payload.parentName);
+    lines.push('Телефон: ' + (ui.formatPhone(payload.phone) || payload.phone));
+    lines.push('Ребёнок: ' + payload.childName + ', ' + payload.childAge);
+    lines.push('Направление: ' + (payload.directionTitle || 'не выбрано'));
+    lines.push('Педагог: ' + (payload.teacherName || 'любой свободный'));
+    if (payload.preferredTime) lines.push('Удобное время: ' + payload.preferredTime);
+    if (payload.comment) lines.push('Комментарий: ' + payload.comment);
+    lines.push('');
+    lines.push('Номер заявки: ' + ref);
+    lines.push('Отправлено: ' + ui.formatDateTime(new Date().toISOString()));
+    return lines.join('\n');
+  }
+
   function showSuccess(ref) {
     formWrap.style.display = 'none';
     successPanel.classList.add('is-visible');
@@ -216,9 +234,26 @@
     };
 
     const ref = ui.makeReference();
+    const fields = {
+      'Номер заявки': ref,
+      'Родитель': payload.parentName,
+      'Телефон': ui.formatPhone(payload.phone) || payload.phone,
+      'Ребёнок': payload.childName,
+      'Возраст': payload.childAge,
+      'Направление': payload.directionTitle || 'не выбрано',
+      'Педагог': payload.teacherName || 'любой свободный',
+      'Удобное время': payload.preferredTime || '—',
+      'Комментарий': payload.comment || '—'
+    };
+
     setLoading(true);
     try {
-      await ui.sendToTelegram(buildTelegramMessage(payload, ref));
+      await ui.sendRequest({
+        subject: `Заявка «АИСТЁНОК» — ${payload.childName} (${payload.parentName})`,
+        text: buildPlainMessage(payload, ref),
+        html: buildTelegramMessage(payload, ref),
+        fields
+      });
       showSuccess(ref);
       form.reset();
       renderTeacherSlider('');

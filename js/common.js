@@ -123,6 +123,85 @@
     }
   }
 
+  /* ---------- Отправка заявок на почту (без своего сервера) ---------- */
+
+  function emailConfig() {
+    return (window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.email) || {};
+  }
+
+  /* Web3Forms: POST на api.web3forms.com. Письмо приходит на почту,
+     привязанную к ключу. Работает из РФ и с любого устройства. */
+  async function sendToWeb3Forms(subject, text, fields) {
+    const cfg = emailConfig();
+    const key = cfg.web3formsAccessKey;
+    if (!key) throw new Error('Приём заявок на почту ещё не настроен.');
+
+    const payload = Object.assign({
+      access_key: key,
+      subject: subject || 'Новая заявка с сайта «АИСТЁНОК»',
+      from_name: 'Сайт «АИСТЁНОК»',
+      message: text
+    }, fields || {});
+
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.success !== true) {
+      throw new Error((data && data.message) || `Ошибка ${res.status}`);
+    }
+    return data;
+  }
+
+  /* EmailJS: REST-отправка по шаблону из личного кабинета. */
+  async function sendToEmailJS(text, fields) {
+    const cfg = emailConfig();
+    const e = cfg.emailjs || {};
+    if (!e.serviceId || !e.templateId || !e.publicKey) {
+      throw new Error('Приём заявок на почту ещё не настроен.');
+    }
+
+    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: e.serviceId,
+        template_id: e.templateId,
+        user_id: e.publicKey,
+        template_params: Object.assign({ message: text }, fields || {})
+      })
+    });
+
+    if (!res.ok) {
+      let msg = `Ошибка ${res.status}`;
+      try { const t = await res.text(); if (t) msg = t; } catch (err) { /* ignore */ }
+      throw new Error(msg);
+    }
+    return true;
+  }
+
+  /* Единая отправка: почта, если настроена, иначе Telegram (резерв). */
+  async function sendRequest(options) {
+    const cfg = emailConfig();
+    const js = cfg.emailjs || {};
+    const emailReady = (cfg.provider === 'emailjs')
+      ? Boolean(js.serviceId && js.templateId && js.publicKey)
+      : Boolean(cfg.web3formsAccessKey);
+
+    if (emailReady) {
+      return (cfg.provider === 'emailjs')
+        ? sendToEmailJS(options.text, options.fields)
+        : sendToWeb3Forms(options.subject, options.text, options.fields);
+    }
+
+    // Запасной вариант — Telegram (работает только вне РФ).
+    return sendToTelegram(options.html || options.text);
+  }
+
   /* Первое предложение описания — для компактных карточек на телефоне. */
   function firstSentence(value) {
     const text = String(value == null ? '' : value).trim();
@@ -308,6 +387,9 @@
     escapeHtml,
     makeReference,
     sendToTelegram,
+    sendToWeb3Forms,
+    sendToEmailJS,
+    sendRequest,
     firstSentence,
     teacherCard,
     openTeacherModal,
