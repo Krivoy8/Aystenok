@@ -1,4 +1,4 @@
-/* Страница записи: подстановка педагогов, валидация и отправка заявки в Telegram. */
+/* Страница записи: лента педагогов, валидация и отправка заявки в Telegram. */
 (function () {
   'use strict';
 
@@ -12,71 +12,71 @@
   const successNumber = document.getElementById('successNumber');
   const submitBtn = document.getElementById('submitBtn');
   const directionSelect = document.getElementById('direction');
-  const teacherSelect = document.getElementById('teacher');
+  const teacherInput = document.getElementById('teacher');
+  const teacherPick = document.getElementById('teacherPick');
   const teacherHint = document.getElementById('teacherHint');
   const phoneInput = document.getElementById('phone');
   const params = new URLSearchParams(location.search);
 
+  const HINT_DEFAULT = 'Лентой можно листать вбок. Если сомневаетесь — оставьте «Любой».';
+
   function serviceById(id) { return data.services.find((s) => s.id === id); }
-  function teacherById(id) { return data.teachers.find((t) => t.id === id); }
+  function teacherById(id) { return id ? data.teachers.find((t) => t.id === id) : undefined; }
 
   function fillDirections() {
     const options = data.services.map((s) => `<option value="${s.id}">${s.title} · ${s.ages}</option>`).join('');
     directionSelect.insertAdjacentHTML('beforeend', options);
   }
 
-  function teachersForDirection(directionId) {
-    if (!directionId) return data.teachers.slice();
-    const list = data.teachers.filter((t) => t.services.includes(directionId));
-    return list.length ? list : data.teachers.slice();
-  }
-
-  function fillTeacherOptions(directionId, selectedId) {
-    const list = teachersForDirection(directionId);
-    teacherSelect.innerHTML = '<option value="">Любой свободный педагог</option>' +
-      list.map((t) => `<option value="${t.id}">${t.name} — ${t.role}</option>`).join('');
-
-    if (selectedId && list.some((t) => t.id === selectedId)) {
-      teacherSelect.value = selectedId;
-    }
-
-    if (teacherHint) {
-      if (directionId && serviceById(directionId)) {
-        const names = list.map((t) => t.shortName).join(', ');
-        teacherHint.textContent = `По этому направлению: ${names}.`;
-      } else {
-        teacherHint.textContent = 'Если сомневаетесь — оставьте «Любой», мы подскажем.';
-      }
-    }
-  }
-
-  function renderTeacherPick() {
-    const wrap = document.getElementById('teacherPick');
-    if (!wrap) return;
-    wrap.innerHTML = data.teachers.map((t) => `
-      <button type="button" class="teacher-pick__item" data-teacher="${t.id}">
+  /* Лента карточек для выбора педагога */
+  function renderTeacherSlider(selectedId) {
+    const anyActive = !teacherById(selectedId);
+    const any = `
+      <button type="button" class="teacher-slide${anyActive ? ' is-active' : ''}" data-teacher="" role="option" aria-selected="${anyActive}">
+        <span class="teacher-slide__any" aria-hidden="true">🤝</span>
+        <strong>Любой</strong>
+        <span>свободный педагог</span>
+      </button>`;
+    const cards = data.teachers.map((t) => `
+      <button type="button" class="teacher-slide${t.id === selectedId ? ' is-active' : ''}" data-teacher="${t.id}" role="option" aria-selected="${t.id === selectedId}">
         <img src="${t.photo}" alt="${t.name}" loading="lazy">
-        <span>
-          <strong>${t.shortName}</strong>
-          <span>${t.role}</span>
-        </span>
-      </button>
-    `).join('');
+        <strong>${t.shortName}</strong>
+        <span>${t.role}</span>
+      </button>`).join('');
+    teacherPick.innerHTML = any + cards;
+    teacherInput.value = anyActive ? '' : selectedId;
+  }
 
-    wrap.querySelectorAll('[data-teacher]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const teacher = teacherById(btn.dataset.teacher);
-        if (!teacher) return;
-        const direction = teacher.services[0] || '';
-        if (direction) directionSelect.value = direction;
-        fillTeacherOptions(direction, teacher.id);
-        teacherSelect.value = teacher.id;
-        document.getElementById('formWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        ui.toast(`Выбран педагог: ${teacher.shortName}`);
-      });
+  function markActive(id) {
+    teacherPick.querySelectorAll('.teacher-slide').forEach((el) => {
+      const on = (el.dataset.teacher || '') === (id || '');
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
     });
   }
 
+  function selectTeacher(id, silent) {
+    const teacher = teacherById(id);
+    const value = teacher ? teacher.id : '';
+    teacherInput.value = value;
+    markActive(value);
+    if (teacher) {
+      const dir = teacher.services && teacher.services[0];
+      if (dir && !directionSelect.value) directionSelect.value = dir;
+      teacherHint.textContent = `Выбран педагог: ${teacher.shortName}.`;
+      if (!silent) ui.toast(`Выбран педагог: ${teacher.shortName}`);
+    } else {
+      teacherHint.textContent = HINT_DEFAULT;
+    }
+  }
+
+  teacherPick.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-teacher]');
+    if (!btn) return;
+    selectTeacher(btn.dataset.teacher || '');
+  });
+
+  /* Большие карточки педагогов под формой */
   function teacherCard(t) {
     return `
       <article class="teacher-card reveal">
@@ -99,8 +99,7 @@
             <a class="btn btn--sm btn--ghost" href="enroll.html?teacher=${encodeURIComponent(t.id)}">Записаться</a>
           </div>
         </div>
-      </article>
-    `;
+      </article>`;
   }
 
   function renderEnrollTeachers() {
@@ -109,11 +108,7 @@
     grid.innerHTML = data.teachers.map(teacherCard).join('');
   }
 
-  function setError(field, hasError) {
-    if (!field) return;
-    field.classList.toggle('has-error', hasError);
-  }
-
+  function setError(field, hasError) { if (field) field.classList.toggle('has-error', hasError); }
   function fieldOf(input) { return input.closest('.field'); }
 
   function validate() {
@@ -194,44 +189,26 @@
     form.querySelectorAll('.has-error').forEach((el) => el.classList.remove('has-error'));
     formWrap.style.display = '';
     successPanel.classList.remove('is-visible');
-    fillTeacherOptions(directionSelect.value, '');
+    renderTeacherSlider('');
+    teacherHint.textContent = HINT_DEFAULT;
     document.getElementById('parentName').focus();
   }
 
   /* Начальное заполнение */
   fillDirections();
-  fillTeacherOptions('', '');
-  renderTeacherPick();
+  renderTeacherSlider('');
   renderEnrollTeachers();
 
   const paramTeacher = teacherById(params.get('teacher'));
   const paramDirection = serviceById(params.get('direction'));
 
   if (paramTeacher) {
-    const dir = paramTeacher.services[0] || '';
-    if (dir) directionSelect.value = dir;
-    fillTeacherOptions(dir, paramTeacher.id);
-    teacherSelect.value = paramTeacher.id;
+    selectTeacher(paramTeacher.id, true);
   } else if (paramDirection) {
     directionSelect.value = paramDirection.id;
-    fillTeacherOptions(paramDirection.id, '');
   }
 
   /* События */
-  directionSelect.addEventListener('change', () => {
-    fillTeacherOptions(directionSelect.value, '');
-  });
-
-  teacherSelect.addEventListener('change', () => {
-    const teacher = teacherById(teacherSelect.value);
-    if (!teacher) return;
-    const dir = teacher.services[0];
-    if (dir && !directionSelect.value) {
-      directionSelect.value = dir;
-      fillTeacherOptions(dir, teacher.id);
-    }
-  });
-
   phoneInput.addEventListener('blur', () => {
     if (!phoneInput.value.trim()) return;
     phoneInput.value = ui.formatPhone(normalizePhone(phoneInput.value));
@@ -250,7 +227,7 @@
     }
 
     const direction = serviceById(directionSelect.value);
-    const teacher = teacherById(teacherSelect.value);
+    const teacher = teacherById(teacherInput.value);
 
     const payload = {
       parentName: document.getElementById('parentName').value.trim(),
@@ -269,6 +246,7 @@
       await ui.sendToTelegram(buildTelegramMessage(payload, ref));
       showSuccess(ref);
       form.reset();
+      renderTeacherSlider('');
       ui.toast('Спасибо! Заявка отправлена.', 'success');
     } catch (error) {
       console.error(error);
