@@ -1,0 +1,197 @@
+/* Общие функции: меню, анимации, уведомления и отправка заявок в Telegram. */
+(function () {
+  'use strict';
+
+  const MONTHS = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+  ];
+  const MONTHS_SHORT = [
+    'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+    'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+  ];
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function parseDate(value) {
+    if (!value) return null;
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatDate(value) {
+    const d = parseDate(value);
+    if (!d) return '';
+    return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function formatDateShort(value) {
+    const d = parseDate(value);
+    if (!d) return '';
+    return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function formatDateTime(value) {
+    const d = parseDate(value);
+    if (!d) return '';
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatPhone(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 11 && (digits[0] === '7' || digits[0] === '8')) {
+      return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+    }
+    return value;
+  }
+
+  let toastTimer = null;
+  function toast(message, type) {
+    let el = document.querySelector('.toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.className = 'toast' + (type ? ` toast--${type}` : '');
+    requestAnimationFrame(() => el.classList.add('is-visible'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 4200);
+  }
+
+  /* Экранирование под HTML-разметку Telegram. */
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  /* Локальный номер заявки — нужен только для удобства, в базе не хранится. */
+  function makeReference() {
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return `A-${stamp}-${suffix}`;
+  }
+
+  /* Отправка сообщения напрямую в Telegram Bot API (без своего сервера). */
+  async function sendToTelegram(text) {
+    const cfg = (window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.telegram) || {};
+    if (!cfg.botToken || !cfg.chatId) {
+      throw new Error('Отправка не настроена: укажите данные бота в js/config.js.');
+    }
+
+    const url = `https://api.telegram.org/bot${cfg.botToken}/sendMessage`;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), cfg.timeoutMs || 15000) : null;
+
+    try {
+      // URLSearchParams даёт «простой» запрос без CORS-префлайта.
+      const res = await fetch(url, {
+        method: 'POST',
+        body: new URLSearchParams({
+          chat_id: cfg.chatId,
+          parse_mode: 'HTML',
+          disable_web_page_preview: 'true',
+          text: text
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+
+      if (!res.ok || !data || data.ok !== true) {
+        const desc = data && data.description ? data.description : `Ошибка ${res.status}`;
+        throw new Error(desc);
+      }
+      return data.result;
+    } catch (error) {
+      if (error && error.name === 'AbortError') {
+        throw new Error('Telegram не отвечает. Попробуйте ещё раз или позвоните нам.');
+      }
+      if (error instanceof TypeError) {
+        throw new Error('Не удалось связаться с Telegram. Проверьте интернет или позвоните нам.');
+      }
+      throw error;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function initHeader() {
+    const header = document.querySelector('.site-header');
+    if (header) {
+      const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      const toggle = header.querySelector('.nav-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const open = header.classList.toggle('nav-open');
+          toggle.setAttribute('aria-expanded', String(open));
+        });
+        header.querySelectorAll('.nav a').forEach((link) => {
+          link.addEventListener('click', () => {
+            header.classList.remove('nav-open');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    }
+
+    const page = document.body.dataset.page;
+    if (page) {
+      document.querySelectorAll('.nav a[data-nav]').forEach((link) => {
+        if (link.dataset.nav === page) link.classList.add('is-active');
+      });
+    }
+
+    document.querySelectorAll('[data-phone]').forEach((el) => {
+      el.setAttribute('href', `tel:${(window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.phoneHref) || '+79511841792'}`);
+    });
+
+    document.querySelectorAll('[data-year]').forEach((el) => {
+      el.textContent = String(new Date().getFullYear());
+    });
+  }
+
+  function initReveal() {
+    const items = Array.from(document.querySelectorAll('.reveal'));
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    items.forEach((el) => observer.observe(el));
+  }
+
+  window.AISTENOK_UI = {
+    formatDate,
+    formatDateShort,
+    formatDateTime,
+    formatPhone,
+    toast,
+    escapeHtml,
+    makeReference,
+    sendToTelegram
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initHeader();
+    initReveal();
+  });
+})();
