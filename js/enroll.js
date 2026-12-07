@@ -77,35 +77,10 @@
   });
 
   /* Большие карточки педагогов под формой */
-  function teacherCard(t) {
-    return `
-      <article class="teacher-card reveal">
-        <div class="teacher-card__photo">
-          <img src="${t.photo}" alt="${t.name}" loading="lazy">
-          <span class="teacher-card__badge">${t.role}</span>
-        </div>
-        <div class="teacher-card__body">
-          <h3>${t.name}</h3>
-          <div class="teacher-role">${t.role}</div>
-          <p class="teacher-about">${t.about}</p>
-          <ul class="teacher-helps">
-            ${t.helps.map((h) => `<li>${h}</li>`).join('')}
-          </ul>
-          <div class="teacher-footer">
-            <div class="teacher-price">
-              <strong>${t.priceMonth || 'По запросу'}</strong>
-              <span>${t.priceNote || (t.priceMonth ? '/ месяц' : '')}</span>
-            </div>
-            <a class="btn btn--sm btn--ghost" href="enroll.html?teacher=${encodeURIComponent(t.id)}">Записаться</a>
-          </div>
-        </div>
-      </article>`;
-  }
-
   function renderEnrollTeachers() {
     const grid = document.getElementById('enrollTeachers');
     if (!grid) return;
-    grid.innerHTML = data.teachers.map(teacherCard).join('');
+    grid.innerHTML = data.teachers.map((t) => ui.teacherCard(t)).join('');
   }
 
   function setError(field, hasError) { if (field) field.classList.toggle('has-error', hasError); }

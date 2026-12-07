@@ -123,6 +123,126 @@
     }
   }
 
+  /* Первое предложение описания — для компактных карточек на телефоне. */
+  function firstSentence(value) {
+    const text = String(value == null ? '' : value).trim();
+    const match = text.match(/^[\s\S]*?[.!?](?=\s|$)/);
+    return match ? match[0].trim() : text;
+  }
+
+  /* Универсальная карточка педагога (главная и страница записи). */
+  function teacherCard(t) {
+    const short = firstSentence(t.about);
+    const rest = String(t.about || '').slice(short.length);
+    const price = t.priceMonth || 'По запросу';
+    const priceNote = t.priceNote || (t.priceMonth ? '/ месяц' : '');
+    return `
+      <article class="teacher-card reveal">
+        <div class="teacher-card__photo">
+          <img src="${t.photo}" alt="${escapeHtml(t.name)}" loading="lazy">
+          <span class="teacher-card__badge">${escapeHtml(t.role)}</span>
+        </div>
+        <div class="teacher-card__body">
+          <h3>${escapeHtml(t.name)}</h3>
+          <div class="teacher-role">${escapeHtml(t.role)}</div>
+          <p class="teacher-about">${escapeHtml(short)}<span class="teacher-about__rest">${escapeHtml(rest)}</span></p>
+          <ul class="teacher-helps">
+            ${t.helps.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+          </ul>
+          <div class="teacher-footer">
+            <div class="teacher-price">
+              <strong>${escapeHtml(price)}</strong>
+              <span>${escapeHtml(priceNote)}</span>
+            </div>
+            <a class="btn btn--sm btn--ghost" href="enroll.html?teacher=${encodeURIComponent(t.id)}">Записаться</a>
+          </div>
+          <button class="btn btn--sm teacher-more" type="button" data-teacher-more="${escapeHtml(t.id)}">Подробнее</button>
+        </div>
+      </article>`;
+  }
+
+  function teacherById(id) {
+    const list = (window.AISTENOK && window.AISTENOK.teachers) || [];
+    return list.find((t) => t.id === id);
+  }
+
+  /* Модальное окно педагога: полное описание, цена и запись. */
+  function ensureTeacherModal() {
+    let modal = document.getElementById('teacherModal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.className = 'modal teacher-modal';
+    modal.id = 'teacherModal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal__overlay" data-close-modal></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+        <button class="modal__close" type="button" data-close-modal aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="modal__media"><img alt=""></div>
+        <div class="modal__body">
+          <div class="teacher-role" data-field="role"></div>
+          <h2 id="teacherModalTitle" data-field="name"></h2>
+          <p class="modal__text" data-field="about"></p>
+          <ul class="teacher-helps" data-field="helps"></ul>
+          <div class="teacher-price" data-field="price"></div>
+          <div class="modal__actions">
+            <a class="btn" data-field="enroll" href="enroll.html">Записаться</a>
+            <button class="btn btn--ghost" type="button" data-close-modal>Закрыть</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.querySelectorAll('[data-close-modal]').forEach((el) => {
+      el.addEventListener('click', closeTeacherModal);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) closeTeacherModal();
+    });
+    return modal;
+  }
+
+  function openTeacherModal(id) {
+    const t = teacherById(id);
+    if (!t) return;
+    const modal = ensureTeacherModal();
+    const field = (name) => modal.querySelector(`[data-field="${name}"]`);
+
+    modal.querySelector('.modal__media img').src = t.photo;
+    modal.querySelector('.modal__media img').alt = t.name;
+    field('role').textContent = t.role;
+    field('name').textContent = t.name;
+    field('about').textContent = t.about;
+    field('helps').innerHTML = (t.helps || []).map((h) => `<li>${escapeHtml(h)}</li>`).join('');
+    const price = t.priceMonth || 'По запросу';
+    const priceNote = t.priceNote || (t.priceMonth ? '/ месяц' : '');
+    field('price').innerHTML = `<strong>${escapeHtml(price)}</strong><span>${escapeHtml(priceNote)}</span>`;
+    field('enroll').href = `enroll.html?teacher=${encodeURIComponent(t.id)}`;
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    const close = modal.querySelector('.modal__close');
+    if (close) close.focus({ preventScroll: true });
+  }
+
+  function closeTeacherModal() {
+    const modal = document.getElementById('teacherModal');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-teacher-more]');
+    if (btn) {
+      event.preventDefault();
+      openTeacherModal(btn.getAttribute('data-teacher-more'));
+    }
+  });
+
   function initHeader() {
     const header = document.querySelector('.site-header');
     if (header) {
@@ -187,7 +307,11 @@
     toast,
     escapeHtml,
     makeReference,
-    sendToTelegram
+    sendToTelegram,
+    firstSentence,
+    teacherCard,
+    openTeacherModal,
+    closeTeacherModal
   };
 
   document.addEventListener('DOMContentLoaded', () => {
