@@ -889,7 +889,7 @@ h2.section-title {
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 
-.field { display: flex; flex-direction: column; gap: 7px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .field--full { grid-column: 1 / -1; }
 
 .field label { font-size: 13px; font-weight: 800; color: var(--ink); }
@@ -979,21 +979,60 @@ h2.section-title {
 .aside-contact svg { width: 18px; height: 18px; color: var(--purple); flex: none; margin-top: 2px; }
 .aside-contact small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
 
-.teacher-pick { display: grid; gap: 10px; margin-top: 4px; }
-.teacher-pick__item {
+/* Лента выбора педагога (страница записи) */
+.teacher-slider {
   display: flex;
-  align-items: center;
   gap: 12px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  transition: border-color .16s ease, background .16s ease;
+  margin-top: 2px;
+  padding: 2px 2px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #cfc4ec transparent;
 }
-.teacher-pick__item:hover { border-color: var(--purple); background: var(--soft); }
-.teacher-pick__item img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; object-position: center 18%; }
-.teacher-pick__item strong { display: block; font-size: 13px; font-weight: 900; line-height: 1.25; }
-.teacher-pick__item span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.teacher-slider::-webkit-scrollbar { height: 8px; }
+.teacher-slider::-webkit-scrollbar-track { background: transparent; }
+.teacher-slider::-webkit-scrollbar-thumb { background: #cfc4ec; border-radius: 999px; }
+.teacher-slider::-webkit-scrollbar-thumb:hover { background: #b7a6e6; }
+
+.teacher-slide {
+  flex: none;
+  width: 132px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background .16s ease;
+}
+.teacher-slide:hover { border-color: var(--purple); transform: translateY(-2px); }
+.teacher-slide.is-active { border-color: var(--purple); background: var(--soft); box-shadow: 0 0 0 3px rgba(108, 76, 241, .14); }
+.teacher-slide img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: 12px;
+  background: var(--soft-2);
+}
+.teacher-slide__any {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: var(--soft-2);
+  font-size: 30px;
+}
+.teacher-slide strong { font-size: 12.5px; font-weight: 900; line-height: 1.2; }
+.teacher-slide span { font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.25; }
 
 /* Успешная отправка */
 .success-panel {
@@ -1397,7 +1436,21 @@ h2.section-title {
   .section { padding: 52px 0; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
   .section-head .btn { width: 100%; }
-  .cards-grid, .teachers-grid, .news-grid { grid-template-columns: 1fr; }
+  .cards-grid, .news-grid { grid-template-columns: 1fr; }
+  /* Педагоги: две колонки с более компактной карточкой */
+  .teachers-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .teacher-card { border-radius: 20px; }
+  .teacher-card__photo { aspect-ratio: 1 / 1; }
+  .teacher-card__badge { left: 10px; bottom: 10px; padding: 5px 10px; font-size: 10.5px; }
+  .teacher-card__body { padding: 14px 14px 16px; }
+  .teacher-card h3 { font-size: 14.5px; }
+  .teacher-role { font-size: 11.5px; }
+  .teacher-about { margin-top: 8px; font-size: 12.5px; }
+  .teacher-helps { margin: 12px 0 14px; gap: 6px; }
+  .teacher-helps li { font-size: 11.5px; padding-left: 20px; }
+  .teacher-price strong { font-size: 15px; }
+  .teacher-footer { gap: 8px; flex-wrap: wrap; }
+  .teacher-footer .btn { flex: 1; }
   .trust-grid { grid-template-columns: 1fr; }
   .trust-item { border-left: 0; border-bottom: 1px solid var(--line); }
   .trust-item:last-child { border-bottom: 0; }
