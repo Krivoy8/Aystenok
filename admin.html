@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Админка — АИСТЁНОК</title>
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+  <header class="admin-topbar">
+    <div class="admin-topbar__inner">
+      <a class="admin-brand" href="index.html" target="_blank" rel="noopener">
+        <img src="assets/logo.jpg" alt=""><span>АИСТЁНОК · админка</span>
+      </a>
+      <div class="admin-topbar__actions">
+        <span class="admin-status" id="status">Загрузка…</span>
+        <button class="admin-btn admin-btn--ghost" id="reloadBtn" type="button">Обновить</button>
+        <button class="admin-btn admin-btn--primary" id="saveBtn" type="button">Сохранить изменения</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-setup" id="setup">
+      <h1>Доступ к редактированию</h1>
+      <p>Чтобы <strong>сохранять</strong> изменения на сайте, вставьте токен GitHub (Personal Access Token) с правом записи в репозиторий. Токен хранится только в этом браузере и никуда не отправляется, кроме GitHub.</p>
+      <div class="admin-setup__row">
+        <input class="admin-input" id="tokenInput" type="password" placeholder="github_pat_... или ghp_..." autocomplete="off">
+        <button class="admin-btn admin-btn--primary" id="saveToken" type="button">Сохранить токен</button>
+        <button class="admin-btn admin-btn--ghost" id="clearToken" type="button">Сбросить</button>
+      </div>
+      <p class="admin-hint">Просматривать данные можно и без токена, но сохранять изменения — только с ним.</p>
+    </section>
+
+    <section class="admin-panel" id="panel" hidden>
+      <div class="admin-tabs">
+        <button class="admin-tab is-active" data-tab="services" type="button">Направления</button>
+        <button class="admin-tab" data-tab="teachers" type="button">Педагоги</button>
+      </div>
+
+      <div class="admin-tabpane" id="paneServices">
+        <div class="admin-pane-head">
+          <h2>Направления</h2>
+          <button class="admin-btn admin-btn--primary" data-action="add-service" type="button">+ Добавить направление</button>
+        </div>
+        <div class="admin-list" id="servicesList"></div>
+      </div>
+
+      <div class="admin-tabpane" id="paneTeachers" hidden>
+        <div class="admin-pane-head">
+          <h2>Педагоги</h2>
+          <button class="admin-btn admin-btn--primary" data-action="add-teacher" type="button">+ Добавить педагога</button>
+        </div>
+        <div class="admin-list" id="teachersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Окно обрезки фото -->
+  <div class="crop" id="crop" hidden>
+    <div class="crop__overlay" data-crop-close></div>
+    <div class="crop__dialog">
+      <div class="crop__title">Обрезка фото · пропорции 3:4</div>
+      <div class="crop__stage" id="cropStage">
+        <img id="cropImg" alt="">
+      </div>
+      <div class="crop__controls">
+        <label class="crop__zoom">Масштаб
+          <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1">
+        </label>
+        <div class="crop__buttons">
+          <button class="admin-btn admin-btn--ghost" type="button" data-crop-close>Отмена</button>
+          <button class="admin-btn admin-btn--primary" type="button" id="cropApply">Готово</button>
+        </div>
+      </div>
+      <div class="crop__hint">Перетащите фото, чтобы выбрать область, и подберите масштаб.</div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

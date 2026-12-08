@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /js/config.js
+Disallow: /admin.html
 
 # Когда у сайта появится домен, добавьте строку ниже с реальным адресом:
 # Sitemap: https://ваш-домен.ru/sitemap.xml
