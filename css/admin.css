@@ -1,5 +1,8 @@
 /* Стили админ-панели. Намеренно не зависят от лендинга. */
 
+/* Атрибут hidden должен побеждать любые display в этом файле. */
+[hidden] { display: none !important; }
+
 .admin-body { background: #f5f3fb; color: var(--ink, #2a2340); margin: 0; }
 
 .admin-topbar {
