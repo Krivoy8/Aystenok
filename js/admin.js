@@ -191,8 +191,15 @@
   function render() {
     renderServices();
     renderTeachers();
-    $('#setup').hidden = !!state.secret;
+    // Блок доступа всегда на виду, чтобы всегда можно было войти или сменить пароль.
+    $('#setup').hidden = false;
     $('#panel').hidden = false;
+    const hint = $('#setupHint');
+    if (hint) {
+      hint.textContent = state.secret
+        ? 'Пароль сохранён в этом браузере — можно редактировать и сохранять.'
+        : 'Без пароля данные можно только просматривать.';
+    }
   }
 
   /* ---------- Редактирование модели ---------- */

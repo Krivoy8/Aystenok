@@ -397,6 +397,112 @@
     initReveal
   };
 
+  /* ---------- Вход в админку по паролю (ссылка «Для админа» в подвале) ---------- */
+  const ADMIN_SECRET_KEY = 'aistenok_admin_secret';
+
+  async function verifyAdminSecret(secret) {
+    const cfg = (window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.storage) || {};
+    const base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+    const key = cfg.supabaseKey || '';
+    if (!base || !key) return false;
+    const res = await fetch(base + '/rest/v1/rpc/admin_check_secret', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_secret: secret })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return (await res.json()) === true;
+  }
+
+  function ensureAdminLogin() {
+    let modal = document.getElementById('adminLogin');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.className = 'admin-login';
+    modal.id = 'adminLogin';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="admin-login__overlay" data-admin-close></div>
+      <div class="admin-login__dialog" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+        <h3 id="adminLoginTitle">Вход для администратора</h3>
+        <p class="admin-login__lead">Введите пароль, чтобы открыть панель редактирования сайта.</p>
+        <input class="admin-login__input" id="adminLoginInput" type="password" placeholder="Пароль" autocomplete="current-password">
+        <div class="admin-login__error" id="adminLoginError" hidden></div>
+        <div class="admin-login__actions">
+          <button class="btn btn--ghost btn--sm" type="button" data-admin-close>Отмена</button>
+          <button class="btn btn--sm" type="button" id="adminLoginSubmit">Войти</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.querySelectorAll('[data-admin-close]').forEach((el) => el.addEventListener('click', closeAdminLogin));
+    modal.querySelector('#adminLoginSubmit').addEventListener('click', submitAdminLogin);
+    modal.querySelector('#adminLoginInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); submitAdminLogin(); }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) closeAdminLogin();
+    });
+    return modal;
+  }
+
+  function openAdminLogin() {
+    const modal = ensureAdminLogin();
+    const input = modal.querySelector('#adminLoginInput');
+    const err = modal.querySelector('#adminLoginError');
+    err.hidden = true;
+    err.textContent = '';
+    input.value = '';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    setTimeout(() => input.focus(), 30);
+  }
+
+  function closeAdminLogin() {
+    const modal = document.getElementById('adminLogin');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  let adminChecking = false;
+  async function submitAdminLogin() {
+    if (adminChecking) return;
+    const modal = document.getElementById('adminLogin');
+    if (!modal) return;
+    const input = modal.querySelector('#adminLoginInput');
+    const err = modal.querySelector('#adminLoginError');
+    const secret = input.value.trim();
+    if (!secret) { err.textContent = 'Введите пароль'; err.hidden = false; return; }
+    adminChecking = true;
+    err.hidden = true;
+    try {
+      const ok = await verifyAdminSecret(secret);
+      if (ok) {
+        localStorage.setItem(ADMIN_SECRET_KEY, secret);
+        location.href = 'admin.html';
+      } else {
+        err.textContent = 'Неверный пароль';
+        err.hidden = false;
+        input.select();
+      }
+    } catch (error) {
+      err.textContent = 'Не удалось проверить пароль. Попробуйте ещё раз.';
+      err.hidden = false;
+    } finally {
+      adminChecking = false;
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-admin-link]');
+    if (link) {
+      event.preventDefault();
+      openAdminLogin();
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initReveal();
