@@ -27,13 +27,13 @@
   <main class="admin-main">
     <section class="admin-setup" id="setup">
       <h1>Доступ к редактированию</h1>
-      <p>Чтобы <strong>сохранять</strong> изменения на сайте, вставьте токен GitHub (Personal Access Token) с правом записи в репозиторий. Токен хранится только в этом браузере и никуда не отправляется, кроме GitHub.</p>
+      <p>Чтобы <strong>сохранять</strong> изменения, введите пароль администратора. Он хранится только в этом браузере и никуда не отправляется. Введя пароль один раз, дальше вы не будете его вводить на этом устройстве.</p>
       <div class="admin-setup__row">
-        <input class="admin-input" id="tokenInput" type="password" placeholder="github_pat_... или ghp_..." autocomplete="off">
-        <button class="admin-btn admin-btn--primary" id="saveToken" type="button">Сохранить токен</button>
-        <button class="admin-btn admin-btn--ghost" id="clearToken" type="button">Сбросить</button>
+        <input class="admin-input" id="secretInput" type="password" placeholder="пароль администратора" autocomplete="current-password">
+        <button class="admin-btn admin-btn--primary" id="saveSecret" type="button">Сохранить пароль</button>
+        <button class="admin-btn admin-btn--ghost" id="clearSecret" type="button">Забыть пароль</button>
       </div>
-      <p class="admin-hint">Просматривать данные можно и без токена, но сохранять изменения — только с ним.</p>
+      <p class="admin-hint">Без пароля данные можно только просматривать.</p>
     </section>
 
     <section class="admin-panel" id="panel" hidden>
@@ -81,6 +81,8 @@
     </div>
   </div>
 
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/admin.js"></script>
 </body>
