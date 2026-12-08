@@ -2,9 +2,9 @@
 (function () {
   'use strict';
 
-  const data = window.AISTENOK;
+  let data = window.AISTENOK;
   const ui = window.AISTENOK_UI;
-  if (!data || !ui) return;
+  if (!ui) return;
 
   const form = document.getElementById('enrollForm');
   const formWrap = document.getElementById('formWrap');
@@ -187,18 +187,25 @@
     document.getElementById('parentName').focus();
   }
 
-  /* Начальное заполнение */
-  fillDirections();
-  renderTeacherSlider('');
-  renderEnrollTeachers();
+  /* Первичное заполнение — после загрузки данных из общей базы. */
+  function boot() {
+    data = window.AISTENOK;
+    if (!data) return;
 
-  const paramTeacher = teacherById(params.get('teacher'));
-  const paramDirection = serviceById(params.get('direction'));
+    fillDirections();
+    renderTeacherSlider('');
+    renderEnrollTeachers();
 
-  if (paramTeacher) {
-    selectTeacher(paramTeacher.id, true);
-  } else if (paramDirection) {
-    directionSelect.value = paramDirection.id;
+    const paramTeacher = teacherById(params.get('teacher'));
+    const paramDirection = serviceById(params.get('direction'));
+
+    if (paramTeacher) {
+      selectTeacher(paramTeacher.id, true);
+    } else if (paramDirection) {
+      directionSelect.value = paramDirection.id;
+    }
+
+    document.dispatchEvent(new CustomEvent('aistenok:rendered'));
   }
 
   /* События */
@@ -267,4 +274,10 @@
   });
 
   document.getElementById('againBtn').addEventListener('click', resetForm);
+
+  if (window.AISTENOK_READY && typeof window.AISTENOK_READY.then === 'function') {
+    window.AISTENOK_READY.then(boot);
+  } else {
+    boot();
+  }
 })();

@@ -393,11 +393,16 @@
     firstSentence,
     teacherCard,
     openTeacherModal,
-    closeTeacherModal
+    closeTeacherModal,
+    initReveal
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initReveal();
   });
+
+  /* Когда страница перерисует карточки после загрузки данных из базы —
+     снова включаем анимацию появления. */
+  document.addEventListener('aistenok:rendered', initReveal);
 })();

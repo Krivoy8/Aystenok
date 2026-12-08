@@ -1,90 +1,51 @@
 /* Админ-панель «АИСТЁНОК».
-   Читает и сохраняет данные сайта напрямую в репозиторий GitHub через API.
-   Фото педагогов загружаются в assets/pedagog и обрезаются в браузере.
-   Токен GitHub хранится в localStorage этого браузера. */
+   Читает и сохраняет направления и педагогов в общей базе Supabase, поэтому
+   изменения сразу видят все посетители сайта. Фото педагогов загружаются в
+   хранилище Supabase и обрезаются прямо в браузере.
+   Пароль администратора хранится только в localStorage этого браузера. */
 (function () {
   'use strict';
 
-  const CFG = {
-    owner: 'Krivoy8',
-    repo: 'Aystenok',
-    branch: 'main',
-    dataPath: 'js/data.js',
-    imageDir: 'assets/pedagog',
-    tokenKey: 'aistenok_admin_token'
-  };
-  const API = 'https://api.github.com';
   const COLORS = ['pink', 'yellow', 'purple', 'teal', 'blue', 'orange'];
+  const cfg = (window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.storage) || {};
+  const base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+  const key = cfg.supabaseKey || '';
+  const BUCKET = 'pedagog';
+  const SECRET_KEY = 'aistenok_admin_secret';
 
   const ui = window.AISTENOK_UI || {};
   const toast = ui.toast || function (m) { if (m) window.alert(m); };
   const esc = ui.escapeHtml || function (s) { return String(s == null ? '' : s); };
 
-  const state = { data: null, sha: null, token: localStorage.getItem(CFG.tokenKey) || '' };
+  const state = { data: null, secret: localStorage.getItem(SECRET_KEY) || '' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
 
-  /* ---------- base64 (UTF-8) ---------- */
-  function b64ToUtf8(b64) {
-    const bin = atob(String(b64).replace(/\s/g, ''));
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  }
-  function utf8ToB64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    bytes.forEach((b) => { bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
-  function blobToBase64(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+  function apiHeaders(extra) {
+    return Object.assign({ apikey: key, Authorization: 'Bearer ' + key }, extra || {});
   }
 
-  /* ---------- GitHub API ---------- */
-  async function gh(path, options) {
-    const opts = options || {};
-    const headers = Object.assign({
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28'
-    }, opts.headers || {});
-    if (state.token) headers.Authorization = 'Bearer ' + state.token;
-    if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-
-    const res = await fetch(API + path, Object.assign({}, opts, { headers }));
-    if (!res.ok) {
-      let msg = '';
-      try { const j = await res.json(); msg = j.message || ''; } catch (e) { /* ignore */ }
-      const err = new Error((msg || 'Ошибка') + ' (' + res.status + ')');
-      err.status = res.status;
-      throw err;
-    }
-    if (res.status === 204) return null;
-    return res.json();
+  function isComplete(d) {
+    return !!d && Array.isArray(d.services) && Array.isArray(d.teachers);
   }
 
+  /* ---------- Загрузка и сохранение ---------- */
   async function loadData() {
-    const res = await gh('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + CFG.dataPath + '?ref=' + CFG.branch);
-    state.sha = res.sha;
-    const text = b64ToUtf8(res.content);
-    const scope = {};
-    // data.js выполняет: window.AISTENOK = { ... }
-    new Function('window', text)(scope);
-    state.data = scope.AISTENOK;
-    if (!state.data || !Array.isArray(state.data.services) || !Array.isArray(state.data.teachers)) {
-      throw new Error('Не удалось разобрать данные сайта');
+    const res = await fetch(base + '/rest/v1/site_data?id=eq.1&select=data', {
+      headers: apiHeaders(),
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ((res.status === 401 || res.status === 403) ? ' — проверьте ключ доступа' : ''));
+    const rows = await res.json();
+    const remote = rows && rows[0] && rows[0].data;
+    if (isComplete(remote) && (remote.services.length || remote.teachers.length)) {
+      state.data = remote;
+    } else if (window.AISTENOK && isComplete(window.AISTENOK)) {
+      // База ещё пустая — берём встроенные данные как основу для первой публикации.
+      state.data = JSON.parse(JSON.stringify(window.AISTENOK));
+    } else {
+      throw new Error('Не удалось получить данные сайта');
     }
-  }
-
-  function serialize() {
-    return '/* Общие данные сайта: контакты, направления, педагоги.\n' +
-      '   Меняйте тексты и цены здесь — они подставятся на всех страницах.\n' +
-      '   Файл обновлён админкой ' + new Date().toISOString().slice(0, 10) + '. */\n' +
-      'window.AISTENOK = ' + JSON.stringify(state.data, null, 2) + ';\n';
   }
 
   function syncRelations() {
@@ -97,31 +58,42 @@
   }
 
   async function saveData() {
-    if (!state.token) throw new Error('Сначала укажите токен GitHub');
+    if (!state.secret) throw new Error('Сначала введите пароль');
     syncRelations();
-    const content = utf8ToB64(serialize());
-    const res = await gh('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + CFG.dataPath, {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: 'Обновление данных сайта через админку',
-        content: content,
-        sha: state.sha,
-        branch: CFG.branch
-      })
+    const res = await fetch(base + '/rest/v1/rpc/admin_save', {
+      method: 'POST',
+      headers: apiHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_secret: state.secret, p_data: state.data })
     });
-    state.sha = res.content.sha;
+    if (!res.ok) {
+      let msg = 'Ошибка ' + res.status;
+      try { const j = await res.json(); msg = j.message || msg; } catch (e) { /* ignore */ }
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
   }
 
-  async function uploadImage(fileName, base64, message) {
-    if (!state.token) throw new Error('Сначала укажите токен GitHub');
-    const res = await gh('/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + CFG.imageDir + '/' + fileName, {
-      method: 'PUT',
-      body: JSON.stringify({ message: message || 'Фото педагога', content: base64, branch: CFG.branch })
+  async function uploadImage(fileName, blob) {
+    if (!state.secret) throw new Error('Сначала введите пароль');
+    const res = await fetch(base + '/storage/v1/object/' + BUCKET + '/' + fileName, {
+      method: 'POST',
+      headers: apiHeaders({
+        'x-admin-secret': state.secret,
+        'Content-Type': 'image/jpeg',
+        'cache-control': '3600'
+      }),
+      body: blob
     });
-    return res.content.path;
+    if (!res.ok) {
+      let msg = 'Ошибка ' + res.status;
+      try { const j = await res.json(); msg = j.message || msg; } catch (e) { /* ignore */ }
+      throw new Error(msg);
+    }
+    return base + '/storage/v1/object/public/' + BUCKET + '/' + fileName;
   }
 
-  /* ---------- helpers ---------- */
+  /* ---------- Вспомогательное ---------- */
   function getService(id) { return state.data.services.find((s) => s.id === id); }
   function getTeacher(id) { return state.data.teachers.find((t) => t.id === id); }
   function teachersOfService(s) {
@@ -136,7 +108,7 @@
     el.className = 'admin-status' + (kind ? ' is-' + kind : '');
   }
 
-  /* ---------- отрисовка ---------- */
+  /* ---------- Отрисовка ---------- */
   function serviceCard(s) {
     const id = esc(s.id);
     const teachers = teachersOfService(s);
@@ -219,11 +191,11 @@
   function render() {
     renderServices();
     renderTeachers();
-    $('#setup').hidden = !!state.token;
+    $('#setup').hidden = !!state.secret;
     $('#panel').hidden = false;
   }
 
-  /* ---------- редактирование модели ---------- */
+  /* ---------- Редактирование модели ---------- */
   function onInput(event) {
     const el = event.target;
     if (!el.matches || !el.matches('[data-scope][data-field]')) return;
@@ -309,13 +281,12 @@
     }
   }
 
-  /* ---------- кроппер ---------- */
+  /* ---------- Обрезка фото ---------- */
   const crop = { open: false, iw: 0, ih: 0, Fw: 0, Fh: 0, k: 1, z: 1, tx: 0, ty: 0, dragging: false, lastX: 0, lastY: 0, teacher: null };
 
   function openCropper(src, teacher) {
     crop.teacher = teacher;
     const img = $('#cropImg');
-    const stage = $('#cropStage');
     img.onload = initCrop;
     img.src = src;
     $('#crop').hidden = false;
@@ -359,7 +330,7 @@
     crop.teacher = null;
   }
 
-  async function applyCrop() {
+  function applyCrop() {
     const img = $('#cropImg');
     const dispW = crop.iw * crop.k * crop.z;
     const dispH = crop.ih * crop.k * crop.z;
@@ -390,14 +361,13 @@
     const teacher = crop.teacher;
     canvas.toBlob(async (blob) => {
       if (!blob || !teacher) { closeCrop(); return; }
-      if (!state.token) { closeCrop(); toast('Укажите токен GitHub, чтобы загрузить фото', 'error'); return; }
+      if (!state.secret) { closeCrop(); toast('Сначала введите пароль, чтобы загрузить фото', 'error'); return; }
       closeCrop();
       setStatus('Загружаю фото…');
       try {
-        const base64 = await blobToBase64(blob);
         const fileName = teacher.id + '-' + Date.now() + '.jpg';
-        const path = await uploadImage(fileName, base64, 'Фото педагога: ' + (teacher.name || teacher.id));
-        teacher.photo = path;
+        const url = await uploadImage(fileName, blob);
+        teacher.photo = url;
         renderTeachers();
         setStatus('Фото загружено. Не забудьте «Сохранить изменения».', 'ok');
         toast('Фото обновлено', 'success');
@@ -408,7 +378,7 @@
     }, 'image/jpeg', 0.88);
   }
 
-  /* ---------- запуск ---------- */
+  /* ---------- Запуск ---------- */
   function bind() {
     const panel = $('#panel');
     panel.addEventListener('input', onInput);
@@ -425,20 +395,20 @@
 
     $('#saveBtn').addEventListener('click', onSave);
     $('#reloadBtn').addEventListener('click', load);
-    $('#saveToken').addEventListener('click', () => {
-      const value = $('#tokenInput').value.trim();
-      if (!value || value.indexOf('•') === 0) { toast('Введите токен'); return; }
-      state.token = value;
-      localStorage.setItem(CFG.tokenKey, value);
-      $('#tokenInput').value = '';
-      toast('Токен сохранён', 'success');
+    $('#saveSecret').addEventListener('click', () => {
+      const value = $('#secretInput').value.trim();
+      if (!value) { toast('Введите пароль'); return; }
+      state.secret = value;
+      localStorage.setItem(SECRET_KEY, value);
+      $('#secretInput').value = '';
+      toast('Пароль сохранён', 'success');
       load();
     });
-    $('#clearToken').addEventListener('click', () => {
-      state.token = '';
-      localStorage.removeItem(CFG.tokenKey);
-      $('#tokenInput').value = '';
-      toast('Токен удалён');
+    $('#clearSecret').addEventListener('click', () => {
+      state.secret = '';
+      localStorage.removeItem(SECRET_KEY);
+      $('#secretInput').value = '';
+      toast('Пароль удалён');
       $('#setup').hidden = false;
     });
 
@@ -469,39 +439,43 @@
     try {
       await loadData();
       render();
-      setStatus(state.token ? 'Данные загружены' : 'Данные загружены (только просмотр — нет токена)', state.token ? 'ok' : null);
+      setStatus(state.secret
+        ? 'Данные загружены'
+        : 'Данные загружены (только просмотр — нет пароля)', state.secret ? 'ok' : null);
     } catch (e) {
-      if (e.status === 401 && state.token) {
-        setStatus('Токен недействителен. Сбросьте и введите заново.', true);
-      } else {
-        setStatus('Ошибка загрузки: ' + e.message, true);
-      }
+      setStatus('Ошибка загрузки: ' + e.message, true);
     }
   }
 
   let saving = false;
   async function onSave() {
     if (saving) return;
-    if (!state.token) { toast('Укажите токен GitHub, чтобы сохранять', 'error'); $('#setup').hidden = false; window.scrollTo(0, 0); return; }
+    if (!state.secret) {
+      toast('Введите пароль, чтобы сохранять', 'error');
+      $('#setup').hidden = false;
+      window.scrollTo(0, 0);
+      return;
+    }
     saving = true;
     $('#saveBtn').disabled = true;
     setStatus('Сохраняю…');
     try {
       await saveData();
-      setStatus('Сохранено в GitHub. Обновится на сайте через 1–2 минуты.', 'ok');
+      setStatus('Сохранено. Изменения уже видны на сайте.', 'ok');
       toast('Изменения сохранены', 'success');
     } catch (e) {
-      setStatus('Ошибка сохранения: ' + e.message, true);
-      toast('Ошибка сохранения: ' + e.message, 'error');
-      if (e.status === 409) toast('Данные изменились на GitHub — нажмите «Обновить» и повторите', 'error');
+      const msg = (e.status === 401 || e.status === 403)
+        ? 'Неверный пароль. Изменения не сохранены.'
+        : 'Ошибка сохранения: ' + e.message;
+      setStatus(msg, true);
+      toast(msg, 'error');
     } finally {
       saving = false;
       $('#saveBtn').disabled = false;
     }
   }
 
-  /* Небольшой хук для отладки — на работу не влияет. */
-  window.AISTENOK_ADMIN = { state: state, serialize: serialize, load: load };
+  window.AISTENOK_ADMIN = { state: state, load: load };
 
   document.addEventListener('DOMContentLoaded', () => {
     bind();

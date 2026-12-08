@@ -2,10 +2,10 @@
 (function () {
   'use strict';
 
-  const data = window.AISTENOK;
+  let data = window.AISTENOK;
   const news = (window.AISTENOK_NEWS || []).slice();
   const ui = window.AISTENOK_UI;
-  if (!data || !ui) return;
+  if (!ui) return;
 
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
@@ -94,11 +94,20 @@
     grid.innerHTML = news.slice(0, 3).map(newsCard).join('');
   }
 
-  renderServices();
-  renderTeachers();
-  renderPrices();
-  renderNews();
+  function boot() {
+    data = window.AISTENOK;
+    if (!data) return;
+    renderServices();
+    renderTeachers();
+    renderPrices();
+    renderNews();
+    /* Сообщаем общим модулям, что элементы перерисованы. */
+    document.dispatchEvent(new CustomEvent('aistenok:rendered'));
+  }
 
-  /* Повторно наблюдаем за новыми элементами после рендера. */
-  document.dispatchEvent(new CustomEvent('aistenok:rendered'));
+  if (window.AISTENOK_READY && typeof window.AISTENOK_READY.then === 'function') {
+    window.AISTENOK_READY.then(boot);
+  } else {
+    boot();
+  }
 })();
