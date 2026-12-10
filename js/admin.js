@@ -157,7 +157,7 @@
     return '' +
       '<article class="admin-card" data-service="' + id + '">' +
         '<div class="admin-card__head">' +
-          '<span class="admin-card__icon">' + serviceIcon(s.icon) + '</span>' +
+          '<span class="admin-card__icon ic-' + esc(s.color || 'purple') + '">' + serviceIcon(s.icon) + '</span>' +
           '<input class="admin-input admin-input--title" data-scope="service" data-id="' + id + '" data-field="title" value="' + esc(s.title || '') + '" placeholder="Название направления">' +
           '<button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-action="del-service" data-id="' + id + '" title="Удалить" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '</div>' +
@@ -264,6 +264,13 @@
     if (field === 'icon') {
       const icon = el.closest('.admin-card').querySelector('.admin-card__icon');
       if (icon) icon.innerHTML = serviceIcon(el.value);
+    }
+    if (field === 'color') {
+      const icon = el.closest('.admin-card').querySelector('.admin-card__icon');
+      if (icon) {
+        COLORS.forEach(function (c) { icon.classList.remove('ic-' + c); });
+        icon.classList.add('ic-' + el.value);
+      }
     }
   }
 
