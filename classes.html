@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Занятия — АИСТЁНОК</title>
+  <meta name="description" content="Все занятия центра детского развития «АИСТЁНОК» в Киселёвске: раннее развитие, подготовка к школе, логопед, психолог, английский, творчество, ЛФК и массаж. Фильтры по возрасту и направлению.">
+  <meta property="og:title" content="Занятия — АИСТЁНОК">
+  <meta property="og:description" content="Раннее развитие, подготовка к школе, логопед, психолог, английский, творчество и забота о здоровье. Подберите занятие по возрасту и задаче.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo.jpg">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="АИСТЁНОК">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Занятия — АИСТЁНОК">
+  <meta name="twitter:description" content="Все занятия центра в одном месте. Фильтры по возрасту и направлению.">
+  <meta name="twitter:image" content="assets/logo.jpg">
+  <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="classes">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="АИСТЁНОК — на главную">
+        <img class="brand-logo" src="assets/logo.jpg" alt="Логотип центра «АИСТЁНОК»">
+        <span class="brand-text">
+          <span class="brand-name">АИСТЁНОК</span>
+          <span class="brand-sub">центр детского развития</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="index.html" data-nav="home">Главная</a>
+        <a href="classes.html" data-nav="classes">Занятия</a>
+        <a href="index.html#teachers" data-nav="teachers">Педагоги</a>
+        <a href="index.html#prices" data-nav="prices">Цены</a>
+        <a href="news.html" data-nav="news">Новости</a>
+        <a href="enroll.html" data-nav="enroll">Запись</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+79511841792" data-phone>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>8 (951) 184-17-92</span>
+        </a>
+        <a class="btn btn--sm" href="enroll.html">Записаться</a>
+        <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero page-hero--with-action">
+      <div class="container page-hero__row">
+        <div>
+          <div class="breadcrumbs"><a href="index.html">Главная</a><span>/</span><span>Занятия</span></div>
+          <h1>Наши занятия</h1>
+          <p>Раннее развитие, подготовка к школе, логопед, психолог, творчество и забота о здоровье. Выберите занятие по возрасту и задаче — если сомневаетесь, поможем подобрать.</p>
+        </div>
+        <a class="btn" href="enroll.html">
+          Записать ребёнка
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="classes-filters reveal">
+          <div class="classes-filter-row">
+            <span class="classes-filter-label">Возраст</span>
+            <div class="filters" id="ageFilters">
+              <button class="filter-chip is-active" type="button" data-age="all">Все</button>
+              <button class="filter-chip" type="button" data-age="baby">1,5–3 года</button>
+              <button class="filter-chip" type="button" data-age="preschool">3–7 лет</button>
+              <button class="filter-chip" type="button" data-age="school">Школьникам</button>
+            </div>
+          </div>
+          <div class="classes-filter-row">
+            <span class="classes-filter-label">Направление</span>
+            <div class="filters" id="dirFilters">
+              <button class="filter-chip is-active" type="button" data-dir="all">Все</button>
+              <button class="filter-chip" type="button" data-dir="development">Развитие и речь</button>
+              <button class="filter-chip" type="button" data-dir="school">Школа и учёба</button>
+              <button class="filter-chip" type="button" data-dir="creative">Творчество</button>
+              <button class="filter-chip" type="button" data-dir="health">Здоровье</button>
+            </div>
+          </div>
+          <div class="classes-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="classesSearch" type="search" placeholder="Найти занятие…" autocomplete="off" aria-label="Поиск по занятиям">
+          </div>
+        </div>
+
+        <div class="classes-toolbar reveal">
+          <div class="news-count" id="classesCount"></div>
+          <button class="classes-reset" type="button" id="classesReset" hidden>Сбросить фильтры</button>
+        </div>
+
+        <div class="cards-grid reveal" id="classesGrid"></div>
+
+        <div class="news-empty" id="classesEmpty">
+          <div class="news-empty__icon">🔎</div>
+          <p>По этим условиям занятий не нашлось. Попробуйте изменить возраст или направление.</p>
+          <div class="load-more-wrap">
+            <button class="btn btn--ghost" type="button" id="classesEmptyReset">Показать все занятия</button>
+          </div>
+        </div>
+
+        <div class="classes-help reveal">
+          <div class="classes-help__text">
+            <strong>Не знаете, какое занятие выбрать?</strong>
+            <span>Позвоните — вместе подберём программу по возрасту ребёнка и вашей задаче.</span>
+          </div>
+          <div class="classes-help__actions">
+            <a class="btn btn--sm" href="enroll.html">Записаться</a>
+            <a class="btn btn--sm btn--ghost" href="tel:+79511841792" data-phone>Позвонить</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/logo.jpg" alt="Логотип «АИСТЁНОК»">
+            <span class="brand-text">
+              <span class="brand-name">АИСТЁНОК</span>
+              <span class="brand-sub">центр детского развития</span>
+            </span>
+          </a>
+          <p>Помогаем детям расти, общаться и учиться с радостью. Киселёвск, ул. Сандалова, 18 (1 этаж).</p>
+        </div>
+        <div>
+          <div class="footer-title">Разделы</div>
+          <div class="footer-links">
+            <a href="classes.html">Занятия</a>
+            <a href="index.html#teachers">Педагоги</a>
+            <a href="index.html#prices">Цены</a>
+            <a href="news.html">Новости</a>
+            <a href="enroll.html">Запись</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Документы</div>
+          <div class="footer-links">
+            <a href="privacy.html">Политика конфиденциальности</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Контакты</div>
+          <div class="footer-contact">
+            <a class="footer-contact__item" href="tel:+79511841792" data-phone>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>8 (951) 184-17-92<small>звонки и запись</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://yandex.ru/maps/?text=Киселёвск%20улица%20Сандалова%2018" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>ул. Сандалова, 18<small>1 этаж, Киселёвск</small></span>
+            </a>
+            <a class="footer-contact__item" href="https://vk.com/club231002199" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 7-10 7L2 7"/></svg>
+              <span>Мы во ВКонтакте<small>новости и фотографии</small></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Центр детского развития «АИСТЁНОК»</span>
+        <span>Сделано с заботой о детях · <a href="https://vk.com/club231002199" target="_blank" rel="noopener">наш VK</a></span>
+        <a class="footer-admin" href="admin.html" data-admin-link>Для админа</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/classes.js"></script>
+</body>
+</html>
