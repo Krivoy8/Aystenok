@@ -546,6 +546,108 @@ h2.section-title {
 .c-blue .service-icon { background: var(--blue-soft); }
 .c-orange .service-icon { background: var(--orange-soft); }
 
+/* ============ Страница занятий ============ */
+.classes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 28px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.classes-filter-row { display: flex; flex-direction: column; gap: 9px; }
+
+.classes-filter-label {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.classes-search {
+  position: relative;
+  flex: 1 1 230px;
+  min-width: 210px;
+  max-width: 320px;
+  margin-left: auto;
+}
+
+.classes-search svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--muted-2);
+  pointer-events: none;
+}
+
+.classes-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px 10px 42px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.classes-search input::placeholder { color: var(--muted-2); font-weight: 600; }
+.classes-search input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--purple-soft); }
+
+.classes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.classes-reset {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--purple-dark);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.classes-reset:hover { color: var(--purple); }
+
+.classes-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 34px;
+  padding: 24px 28px;
+  border-radius: 24px;
+  background: var(--soft-2);
+  border: 1px solid var(--line);
+}
+
+.classes-help__text { display: flex; flex-direction: column; gap: 4px; }
+.classes-help__text strong { font-size: 18px; font-weight: 900; }
+.classes-help__text span { font-size: 14px; color: var(--muted); }
+.classes-help__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+#classesEmpty .load-more-wrap { margin-top: 18px; }
+
 /* ============ Педагоги ============ */
 .teachers-grid {
   display: grid;
@@ -1545,6 +1647,12 @@ h2.section-title {
   .footer-grid > :nth-child(3) { display: grid; }
   .site-footer { margin-top: 56px; }
   .page-hero--with-action .page-hero__row { flex-direction: column; align-items: flex-start; }
+  .classes-filters { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+  .classes-filter-row { gap: 8px; }
+  .classes-search { flex: 0 0 auto; width: 100%; max-width: none; margin-left: 0; }
+  .classes-help { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
+  .classes-help__actions { width: 100%; }
+  .classes-help__actions .btn { flex: 1; }
   .admin-stats { grid-template-columns: 1fr; }
   .modal__body { padding: 22px 20px 26px; }
   .modal__media img { height: 260px; }
