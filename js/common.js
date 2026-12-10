@@ -202,6 +202,34 @@
     return sendToTelegram(options.html || options.text);
   }
 
+  /* Единый вид цены: «3 500 ₽», «от 3 500 ₽», «500 ₽ / час». */
+  function formatPrice(value) {
+    if (value == null) return '';
+    const raw = String(value).trim();
+    if (!raw || !/\d/.test(raw)) return raw; // «По запросу» и тексты без цифр не трогаем
+
+    const match = raw.match(/^([^\d]*)(\d[\d\s\u00a0.,]*)([\s\S]*)$/);
+    if (!match) return raw;
+
+    const prefix = match[1].trim();                       // «от», «до»
+    const digits = match[2].replace(/\D/g, '');           // 3000 -> «3000»
+    let tail = match[3].trim();                           // «₽», «руб.», «/ час»
+    if (!digits) return raw;
+
+    const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    /* Убираем уже написанную валюту — знак ₽ добавим сами. */
+    tail = tail.replace(/^(₽|руб\.?|р\.?)\s*/i, '')
+               .replace(/\s*(₽|руб\.?|р\.?)\s*$/i, '')
+               .trim();
+
+    let out = (prefix ? prefix + ' ' : '') + grouped + ' ₽';
+    if (tail) {
+      const slash = tail.match(/^[/|]\s*(.+)$/);
+      out += slash ? ' / ' + slash[1].trim() : ' ' + tail;
+    }
+    return out;
+  }
+
   /* Первое предложение описания — для компактных карточек на телефоне. */
   function firstSentence(value) {
     const text = String(value == null ? '' : value).trim();
@@ -213,7 +241,7 @@
   function teacherCard(t) {
     const short = firstSentence(t.about);
     const rest = String(t.about || '').slice(short.length);
-    const price = t.priceMonth || 'По запросу';
+    const price = formatPrice(t.priceMonth) || 'По запросу';
     const priceNote = t.priceNote || (t.priceMonth ? '/ месяц' : '');
     return `
       <article class="teacher-card reveal">
@@ -294,7 +322,7 @@
     field('name').textContent = t.name;
     field('about').textContent = t.about;
     field('helps').innerHTML = (t.helps || []).map((h) => `<li>${escapeHtml(h)}</li>`).join('');
-    const price = t.priceMonth || 'По запросу';
+    const price = formatPrice(t.priceMonth) || 'По запросу';
     const priceNote = t.priceNote || (t.priceMonth ? '/ месяц' : '');
     field('price').innerHTML = `<strong>${escapeHtml(price)}</strong><span>${escapeHtml(priceNote)}</span>`;
     field('enroll').href = `enroll.html?teacher=${encodeURIComponent(t.id)}`;
@@ -391,6 +419,7 @@
     sendToEmailJS,
     sendRequest,
     firstSentence,
+    formatPrice,
     teacherCard,
     openTeacherModal,
     closeTeacherModal,

@@ -16,6 +16,7 @@
   const ui = window.AISTENOK_UI || {};
   const toast = ui.toast || function (m) { if (m) window.alert(m); };
   const esc = ui.escapeHtml || function (s) { return String(s == null ? '' : s); };
+  const formatPrice = ui.formatPrice || function (v) { return v == null ? '' : String(v); };
 
   const state = { data: null, secret: localStorage.getItem(SECRET_KEY) || '' };
 
@@ -57,8 +58,21 @@
     });
   }
 
+  /* Единый вид цен в базе: «3 000 ₽» вместо «3000». */
+  function normalizePrices() {
+    ['priceMonth', 'priceSingle'].forEach((field) => {
+      state.data.services.forEach((s) => {
+        if (s[field] != null && String(s[field]).trim() !== '') s[field] = formatPrice(s[field]);
+      });
+      state.data.teachers.forEach((t) => {
+        if (t[field] != null && String(t[field]).trim() !== '') t[field] = formatPrice(t[field]);
+      });
+    });
+  }
+
   async function saveData() {
     if (!state.secret) throw new Error('Сначала введите пароль');
+    normalizePrices();
     syncRelations();
     const res = await fetch(base + '/rest/v1/rpc/admin_save', {
       method: 'POST',
@@ -138,8 +152,8 @@
           '<label>Цвет<select class="admin-input" data-scope="service" data-id="' + id + '" data-field="color">' +
             COLORS.map((c) => '<option value="' + c + '"' + (c === s.color ? ' selected' : '') + '>' + c + '</option>').join('') +
           '</select></label>' +
-          '<label>Цена / месяц<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceMonth" value="' + esc(s.priceMonth || '') + '" placeholder="например, 3 500 ₽"></label>' +
-          '<label>Цена / занятие<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceSingle" value="' + esc(s.priceSingle || '') + '" placeholder="например, 500 ₽"></label>' +
+          '<label>Цена / месяц<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceMonth" value="' + esc(formatPrice(s.priceMonth)) + '" placeholder="например, 3 500 ₽"></label>' +
+          '<label>Цена / занятие<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceSingle" value="' + esc(formatPrice(s.priceSingle)) + '" placeholder="например, 500 ₽"></label>' +
         '</div>' +
         '<label class="admin-block">Описание<textarea class="admin-input" rows="3" data-scope="service" data-id="' + id + '" data-field="summary">' + esc(s.summary || '') + '</textarea></label>' +
         '<div class="admin-derive">Педагоги: ' + (teachers.length ? teachers.map((t) => esc(t.shortName || t.name)).join(', ') : '— (выбираются в карточках педагогов)') +
@@ -169,8 +183,8 @@
             '<div class="admin-grid">' +
               '<label>Короткое имя<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="shortName" value="' + esc(t.shortName || '') + '" placeholder="например, Ирина Николаевна"></label>' +
               '<label>Специальность<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="role" value="' + esc(t.role || '') + '" placeholder="например, Логопед"></label>' +
-              '<label>Цена / месяц<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceMonth" value="' + esc(t.priceMonth || '') + '"></label>' +
-              '<label>Цена / занятие<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceSingle" value="' + esc(t.priceSingle || '') + '"></label>' +
+              '<label>Цена / месяц<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceMonth" value="' + esc(formatPrice(t.priceMonth)) + '"></label>' +
+              '<label>Цена / занятие<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceSingle" value="' + esc(formatPrice(t.priceSingle)) + '"></label>' +
               '<label class="admin-span2">Примечание к цене<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceNote" value="' + esc(t.priceNote || '') + '" placeholder="например, в месяц · 2 занятия в неделю"></label>' +
             '</div>' +
           '</div>' +
@@ -239,6 +253,15 @@
 
   function onChange(event) {
     const el = event.target;
+    if (el.matches && el.matches('[data-field="priceMonth"], [data-field="priceSingle"]')) {
+      const item = el.dataset.scope === 'service' ? getService(el.dataset.id) : getTeacher(el.dataset.id);
+      if (!item) return;
+      const formatted = formatPrice(el.value);
+      item[el.dataset.field] = formatted ? formatted : null;
+      el.value = formatted;
+      if (el.dataset.scope === 'service') syncPriceToSoleTeacher(item, el.dataset.field);
+      return;
+    }
     if (el.matches && el.matches('[data-action="toggle-service"]')) {
       const t = getTeacher(el.dataset.id);
       if (!t) return;

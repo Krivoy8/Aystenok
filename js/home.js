@@ -31,8 +31,8 @@
         <h3>${s.title}</h3>
         <p>${s.summary}</p>
         <div class="service-card__price">
-          <strong>${s.priceMonth ? `${s.priceMonth} <span style="font-size:12px;color:var(--muted);font-weight:700">/ мес</span>` : 'По запросу'}</strong>
-          <span>${s.priceSingle ? `${s.priceSingle} / занятие` : ''}</span>
+          <strong>${s.priceMonth ? `${ui.formatPrice(s.priceMonth)} <span style="font-size:12px;color:var(--muted);font-weight:700">/ мес</span>` : 'По запросу'}</strong>
+          <span>${s.priceSingle ? `${ui.formatPrice(s.priceSingle)} / занятие` : ''}</span>
         </div>
         <div class="service-card__meta">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -56,8 +56,8 @@
       <tr>
         <td>${s.title}<br><span class="muted">${s.ages}</span></td>
         <td><span class="muted">${s.format}</span></td>
-        <td>${s.priceMonth ? `<strong>${s.priceMonth}</strong>` : '<span class="muted">по запросу</span>'}</td>
-        <td>${s.priceSingle ? `<strong>${s.priceSingle}</strong>` : '<span class="muted">—</span>'}</td>
+        <td>${s.priceMonth ? `<strong>${ui.formatPrice(s.priceMonth)}</strong>` : '<span class="muted">по запросу</span>'}</td>
+        <td>${s.priceSingle ? `<strong>${ui.formatPrice(s.priceSingle)}</strong>` : '<span class="muted">—</span>'}</td>
       </tr>
     `).join('');
   }

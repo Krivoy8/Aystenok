@@ -77,7 +77,7 @@
   function card(s) {
     const title = ui.escapeHtml(s.title);
     const price = s.priceMonth
-      ? `${ui.escapeHtml(s.priceMonth)} <span style="font-size:12px;color:var(--muted);font-weight:700">/ мес</span>`
+      ? `${ui.escapeHtml(ui.formatPrice(s.priceMonth))} <span style="font-size:12px;color:var(--muted);font-weight:700">/ мес</span>`
       : 'По запросу';
     return `
       <article class="service-card c-${ui.escapeHtml(s.color)}">
@@ -89,7 +89,7 @@
         <p>${ui.escapeHtml(s.summary)}</p>
         <div class="service-card__price">
           <strong>${price}</strong>
-          <span>${s.priceSingle ? `${ui.escapeHtml(s.priceSingle)} / занятие` : ''}</span>
+          <span>${s.priceSingle ? `${ui.escapeHtml(ui.formatPrice(s.priceSingle))} / занятие` : ''}</span>
         </div>
         <div class="service-card__meta">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
