@@ -858,6 +858,8 @@ h2.section-title {
 .news-card__media {
   position: relative;
   aspect-ratio: 16 / 10;
+  flex: 1 1 auto;
+  min-height: 0;
   background: linear-gradient(135deg, var(--purple-soft), var(--pink-soft));
   overflow: hidden;
 }
@@ -893,7 +895,7 @@ h2.section-title {
   backdrop-filter: blur(6px);
 }
 
-.news-card__body { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
+.news-card__body { display: flex; flex-direction: column; flex: 0 0 auto; padding: 20px 22px 22px; }
 
 .news-date { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: var(--muted-2); margin-bottom: 8px; }
 .news-date svg { width: 14px; height: 14px; }
