@@ -52,9 +52,17 @@
 
   /* Телефон: принимать только цифры и сразу подставлять маску. */
   function phoneNationalDigits(value) {
-    let digits = String(value || '').replace(/\D/g, '');
-    if (digits.charAt(0) === '8' && digits.length > 1) digits = digits.slice(1);
-    else if (digits.charAt(0) === '7' && digits.length > 10) digits = digits.slice(1);
+    let text = String(value || '');
+    const hasPrefix = /^\s*\+7/.test(text);
+    if (hasPrefix) text = text.replace(/^\s*\+7/, '');
+    let digits = text.replace(/\D/g, '');
+    if (!hasPrefix) {
+      /* 8 или 7 в самом начале — это код страны, а не первая цифра номера. */
+      if (digits === '8' || digits === '7') return '';
+      if ((digits.charAt(0) === '8' || digits.charAt(0) === '7') && digits.length > 10) digits = digits.slice(1);
+    } else if (digits.length > 10 && (digits.charAt(0) === '8' || digits.charAt(0) === '7')) {
+      digits = digits.slice(1);
+    }
     return digits.slice(0, 10);
   }
 
@@ -68,8 +76,64 @@
     return out;
   }
 
+  /* Сколько цифр номера (без кода +7) стоит до курсора. */
+  function countPhoneDigitsBefore(value, caret) {
+    let text = String(value || '').slice(0, caret);
+    text = text.replace(/^\s*\+7/, '');
+    return text.replace(/\D/g, '').length;
+  }
+
+  /* Куда поставить курсор после переформатирования. */
+  function phoneCaretPosition(formatted, count) {
+    const start = formatted.indexOf('+7') === 0 ? 2 : 0;
+    let seen = 0;
+    for (let i = start; i < formatted.length; i += 1) {
+      if (/\d/.test(formatted.charAt(i))) {
+        if (seen === count) return i;
+        seen += 1;
+      }
+    }
+    return formatted.length;
+  }
+
   phoneInput.addEventListener('input', () => {
-    phoneInput.value = formatPhoneMask(phoneNationalDigits(phoneInput.value));
+    const caret = phoneInput.selectionStart || 0;
+    const digitsBefore = countPhoneDigitsBefore(phoneInput.value, caret);
+    const formatted = formatPhoneMask(phoneNationalDigits(phoneInput.value));
+    phoneInput.value = formatted;
+    const position = phoneCaretPosition(formatted, digitsBefore);
+    try { phoneInput.setSelectionRange(position, position); } catch (e) { /* ignore */ }
+  });
+
+  /* Backspace/Delete удаляют ближайшую цифру, а не символ маски — иначе «+7 (951)» застревает. */
+  phoneInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+    const value = phoneInput.value;
+    const start = phoneInput.selectionStart || 0;
+    const end = phoneInput.selectionEnd || 0;
+    if (start !== end) return;
+
+    const prefixLength = /^\s*\+7/.test(value) ? 2 : 0;
+    let index = -1;
+    if (event.key === 'Backspace') {
+      for (let i = start - 1; i >= prefixLength; i -= 1) {
+        if (/\d/.test(value.charAt(i))) { index = i; break; }
+      }
+    } else {
+      for (let i = Math.max(start, prefixLength); i < value.length; i += 1) {
+        if (/\d/.test(value.charAt(i))) { index = i; break; }
+      }
+    }
+    if (index === -1) return;
+
+    event.preventDefault();
+    const digits = phoneNationalDigits(value);
+    const digitsBefore = countPhoneDigitsBefore(value, index);
+    const next = digits.slice(0, digitsBefore) + digits.slice(digitsBefore + 1);
+    const formatted = formatPhoneMask(next);
+    phoneInput.value = formatted;
+    const position = digitsBefore >= next.length ? formatted.length : phoneCaretPosition(formatted, digitsBefore);
+    try { phoneInput.setSelectionRange(position, position); } catch (e) { /* ignore */ }
   });
 
   const HINT_DIRECTION = 'Сначала выберите направление — покажем подходящих педагогов.';
@@ -168,7 +232,7 @@
     let firstInvalid = null;
     const checks = [
       [parentNameInput, validName],
-      [phoneInput, (v) => v.replace(/\D/g, '').length >= 10],
+      [phoneInput, (v) => phoneNationalDigits(v).length === 10],
       [childNameInput, validName],
       [document.getElementById('childAge'), (v) => v.trim().length >= 1],
       [directionSelect, (v) => Boolean(v)]
