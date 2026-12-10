@@ -7,6 +7,14 @@
   'use strict';
 
   const COLORS = ['pink', 'yellow', 'purple', 'teal', 'blue', 'orange'];
+  const COLOR_LABELS = {
+    pink: 'Розовый',
+    yellow: 'Жёлтый',
+    purple: 'Фиолетовый',
+    teal: 'Бирюзовый',
+    blue: 'Синий',
+    orange: 'Оранжевый'
+  };
   const cfg = (window.AISTENOK_CONFIG && window.AISTENOK_CONFIG.storage) || {};
   const base = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
   const key = cfg.supabaseKey || '';
@@ -166,7 +174,7 @@
           '<label>Возраст<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="ages" value="' + esc(s.ages || '') + '"></label>' +
           '<label>Формат<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="format" value="' + esc(s.format || '') + '"></label>' +
           '<label>Цвет<select class="admin-input" data-scope="service" data-id="' + id + '" data-field="color">' +
-            COLORS.map((c) => '<option value="' + c + '"' + (c === s.color ? ' selected' : '') + '>' + c + '</option>').join('') +
+            COLORS.map((c) => '<option value="' + c + '"' + (c === s.color ? ' selected' : '') + '>' + esc(COLOR_LABELS[c] || c) + '</option>').join('') +
           '</select></label>' +
           '<label>Цена / месяц<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceMonth" value="' + esc(formatPrice(s.priceMonth)) + '" placeholder="например, 3 500 ₽"></label>' +
           '<label>Цена / занятие<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceSingle" value="' + esc(formatPrice(s.priceSingle)) + '" placeholder="например, 500 ₽"></label>' +
