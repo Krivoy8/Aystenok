@@ -1590,12 +1590,8 @@ h2.section-title {
 /* ============ Карусель «Наш центр» ============ */
 .iz-carousel {
   position: relative;
-  max-width: 760px;
-  margin: 0 auto;
-  border-radius: 20px;
   overflow: hidden;
   background: var(--soft-2);
-  box-shadow: var(--shadow);
 }
 
 .iz-carousel__viewport {
@@ -1619,7 +1615,8 @@ h2.section-title {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
+  max-height: 82vh;
   object-fit: cover;
 }
 
@@ -1628,7 +1625,7 @@ h2.section-title {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 78px;
+  width: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1680,8 +1677,7 @@ h2.section-title {
 .iz-carousel__dot.is-active { background: #fff; transform: scale(1.4); }
 
 @media (max-width: 560px) {
-  .iz-carousel { border-radius: 16px; }
-  .iz-carousel__nav { width: 56px; }
+  .iz-carousel__nav { width: 58px; }
   .iz-carousel__nav--prev .iz-carousel__tri { border-width: 9px 12px 9px 0; }
   .iz-carousel__nav--next .iz-carousel__tri { border-width: 9px 0 9px 12px; }
 }
