@@ -18,62 +18,81 @@
   const phoneInput = document.getElementById('phone');
   const params = new URLSearchParams(location.search);
 
-  const HINT_DEFAULT = 'Лентой можно листать вбок. Если сомневаетесь — оставьте «Любой».';
+  const HINT_DIRECTION = 'Сначала выберите направление — покажем подходящих педагогов.';
+  const HINT_CHOOSE = 'Можно выбрать педагога или оставить поле пустым — подберём при звонке.';
+  const HINT_EMPTY = 'Для этого направления педагог уточняется. Оставьте заявку — администратор подберёт специалиста.';
 
   function serviceById(id) { return data.services.find((s) => s.id === id); }
   function teacherById(id) { return id ? data.teachers.find((t) => t.id === id) : undefined; }
+
+  function teachersForDirection(dirId) {
+    if (!dirId) return [];
+    return data.teachers.filter((t) => Array.isArray(t.services) && t.services.indexOf(dirId) !== -1);
+  }
 
   function fillDirections() {
     const options = data.services.map((s) => `<option value="${s.id}">${s.title} · ${s.ages}</option>`).join('');
     directionSelect.insertAdjacentHTML('beforeend', options);
   }
 
-  /* Лента карточек для выбора педагога */
+  /* Лента карточек для выбора педагога: только специалисты выбранного направления. */
   function renderTeacherSlider(selectedId) {
-    const anyActive = !teacherById(selectedId);
-    const any = `
-      <button type="button" class="teacher-slide${anyActive ? ' is-active' : ''}" data-teacher="" role="option" aria-selected="${anyActive}">
-        <span class="teacher-slide__any" aria-hidden="true">🤝</span>
-        <strong>Любой</strong>
-        <span>свободный педагог</span>
-      </button>`;
-    const cards = data.teachers.map((t) => `
-      <button type="button" class="teacher-slide${t.id === selectedId ? ' is-active' : ''}" data-teacher="${t.id}" role="option" aria-selected="${t.id === selectedId}">
-        <img src="${t.photo}" alt="${t.name}" loading="lazy">
-        <strong>${t.shortName}</strong>
-        <span>${t.role}</span>
-      </button>`).join('');
-    teacherPick.innerHTML = any + cards;
-    teacherInput.value = anyActive ? '' : selectedId;
-  }
+    const dirId = directionSelect.value;
+    const list = teachersForDirection(dirId);
+    const validId = list.some((t) => t.id === selectedId) ? selectedId : '';
 
-  function markActive(id) {
-    teacherPick.querySelectorAll('.teacher-slide').forEach((el) => {
-      const on = (el.dataset.teacher || '') === (id || '');
-      el.classList.toggle('is-active', on);
-      el.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
+    if (!dirId) {
+      teacherPick.innerHTML = '<div class="teacher-pick-empty">Сначала выберите направление — покажем подходящих педагогов.</div>';
+    } else if (!list.length) {
+      teacherPick.innerHTML = '<div class="teacher-pick-empty">Для этого направления педагог уточняется. Оставьте заявку — администратор подберёт специалиста.</div>';
+    } else {
+      teacherPick.innerHTML = list.map((t) => `
+        <button type="button" class="teacher-slide${t.id === validId ? ' is-active' : ''}" data-teacher="${t.id}" role="option" aria-selected="${t.id === validId}">
+          <img src="${t.photo}" alt="${t.name}" loading="lazy">
+          <strong>${t.shortName}</strong>
+          <span>${t.role}</span>
+        </button>`).join('');
+    }
+
+    teacherInput.value = validId;
+    if (!dirId) {
+      teacherHint.textContent = HINT_DIRECTION;
+    } else if (!list.length) {
+      teacherHint.textContent = HINT_EMPTY;
+    } else {
+      const chosen = teacherById(validId);
+      teacherHint.textContent = chosen ? `Выбран педагог: ${chosen.shortName}.` : HINT_CHOOSE;
+    }
   }
 
   function selectTeacher(id, silent) {
     const teacher = teacherById(id);
-    const value = teacher ? teacher.id : '';
-    teacherInput.value = value;
-    markActive(value);
-    if (teacher) {
-      const dir = teacher.services && teacher.services[0];
-      if (dir && !directionSelect.value) directionSelect.value = dir;
-      teacherHint.textContent = `Выбран педагог: ${teacher.shortName}.`;
-      if (!silent) ui.toast(`Выбран педагог: ${teacher.shortName}`);
-    } else {
-      teacherHint.textContent = HINT_DEFAULT;
+    if (!teacher) {
+      renderTeacherSlider('');
+      return;
     }
+    const services = teacher.services || [];
+    if (services.length && teachersForDirection(directionSelect.value).indexOf(teacher) === -1) {
+      directionSelect.value = services[0];
+    }
+    renderTeacherSlider(teacher.id);
+    teacherHint.textContent = `Выбран педагог: ${teacher.shortName}.`;
+    if (!silent) ui.toast(`Выбран педагог: ${teacher.shortName}`);
   }
 
   teacherPick.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-teacher]');
     if (!btn) return;
     selectTeacher(btn.dataset.teacher || '');
+  });
+
+  directionSelect.addEventListener('change', () => {
+    const current = teacherById(teacherInput.value);
+    const keep = current && teachersForDirection(directionSelect.value).indexOf(current) !== -1
+      ? current.id
+      : '';
+    renderTeacherSlider(keep);
+    setError(fieldOf(directionSelect), false);
   });
 
   /* Большие карточки педагогов под формой */
@@ -142,7 +161,7 @@
     lines.push('');
     lines.push(`🧒 <b>Ребёнок:</b> ${e(payload.childName)}, ${e(payload.childAge)}`);
     lines.push(`📚 <b>Направление:</b> ${e(payload.directionTitle || 'не выбрано')}`);
-    lines.push(`🎓 <b>Педагог:</b> ${e(payload.teacherName || 'любой свободный')}`);
+    lines.push(`🎓 <b>Педагог:</b> ${e(payload.teacherName || 'не выбран')}`);
     if (payload.preferredTime) lines.push(`🕒 <b>Удобное время:</b> ${e(payload.preferredTime)}`);
     if (payload.comment) lines.push(`💬 <b>Комментарий:</b> ${e(payload.comment)}`);
     lines.push('');
@@ -161,7 +180,7 @@
     lines.push('Телефон: ' + (ui.formatPhone(payload.phone) || payload.phone));
     lines.push('Ребёнок: ' + payload.childName + ', ' + payload.childAge);
     lines.push('Направление: ' + (payload.directionTitle || 'не выбрано'));
-    lines.push('Педагог: ' + (payload.teacherName || 'любой свободный'));
+    lines.push('Педагог: ' + (payload.teacherName || 'не выбран'));
     if (payload.preferredTime) lines.push('Удобное время: ' + payload.preferredTime);
     if (payload.comment) lines.push('Комментарий: ' + payload.comment);
     lines.push('');
@@ -183,7 +202,6 @@
     formWrap.style.display = '';
     successPanel.classList.remove('is-visible');
     renderTeacherSlider('');
-    teacherHint.textContent = HINT_DEFAULT;
     document.getElementById('parentName').focus();
   }
 
@@ -203,6 +221,7 @@
       selectTeacher(paramTeacher.id, true);
     } else if (paramDirection) {
       directionSelect.value = paramDirection.id;
+      renderTeacherSlider('');
     }
 
     document.dispatchEvent(new CustomEvent('aistenok:rendered'));
@@ -248,7 +267,7 @@
       'Ребёнок': payload.childName,
       'Возраст': payload.childAge,
       'Направление': payload.directionTitle || 'не выбрано',
-      'Педагог': payload.teacherName || 'любой свободный',
+      'Педагог': payload.teacherName || 'не выбран',
       'Удобное время': payload.preferredTime || '—',
       'Комментарий': payload.comment || '—'
     };
