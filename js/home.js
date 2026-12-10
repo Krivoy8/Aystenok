@@ -94,6 +94,65 @@
     grid.innerHTML = news.slice(0, 3).map(newsCard).join('');
   }
 
+  /* Карусель фото интерьера: нативный свайп (scroll-snap) + стрелки и точки. */
+  function initCarousel() {
+    const root = document.querySelector('[data-carousel]');
+    if (!root) return;
+    const viewport = root.querySelector('[data-carousel-viewport]');
+    const slides = Array.from(root.querySelectorAll('.iz-slide'));
+    const prev = root.querySelector('[data-carousel-prev]');
+    const next = root.querySelector('[data-carousel-next]');
+    const dotsBox = root.querySelector('[data-carousel-dots]');
+
+    if (!viewport || slides.length < 2) {
+      if (prev) prev.hidden = true;
+      if (next) next.hidden = true;
+      if (dotsBox) dotsBox.hidden = true;
+      return;
+    }
+
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let index = 0;
+
+    const dots = slides.map((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'iz-carousel__dot';
+      dot.setAttribute('aria-label', `Фото ${i + 1} из ${slides.length}`);
+      dot.addEventListener('click', () => goTo(i));
+      if (dotsBox) dotsBox.appendChild(dot);
+      return dot;
+    });
+
+    function current() {
+      const w = viewport.clientWidth || 1;
+      return Math.round(viewport.scrollLeft / w);
+    }
+
+    function goTo(target) {
+      const n = slides.length;
+      const i = ((target % n) + n) % n;
+      viewport.scrollTo({ left: i * viewport.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    function sync() {
+      index = current();
+      dots.forEach((dot, k) => dot.classList.toggle('is-active', k === index));
+    }
+
+    /* После изменения ширины возвращаемся к тому же фото. */
+    function onResize() {
+      viewport.scrollTo({ left: index * viewport.clientWidth, behavior: 'auto' });
+      sync();
+    }
+
+    if (prev) prev.addEventListener('click', () => goTo(current() - 1));
+    if (next) next.addEventListener('click', () => goTo(current() + 1));
+    viewport.addEventListener('scroll', () => window.requestAnimationFrame(sync), { passive: true });
+    window.addEventListener('resize', onResize);
+    sync();
+  }
+
   function boot() {
     data = window.AISTENOK;
     if (!data) return;
@@ -104,6 +163,8 @@
     /* Сообщаем общим модулям, что элементы перерисованы. */
     document.dispatchEvent(new CustomEvent('aistenok:rendered'));
   }
+
+  initCarousel();
 
   if (window.AISTENOK_READY && typeof window.AISTENOK_READY.then === 'function') {
     window.AISTENOK_READY.then(boot);
