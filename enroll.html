@@ -68,19 +68,19 @@
                 <div class="form-grid">
                   <div class="field">
                     <label for="parentName">Ваше имя <span class="req">*</span></label>
-                    <input id="parentName" name="parentName" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+                    <input id="parentName" name="parentName" type="text" autocomplete="name" placeholder="Как к вам обращаться" pattern="[A-Za-zА-Яа-яЁё\s-]+" title="Только буквы, пробел и тире" maxlength="60" required>
                     <span class="field-error">Укажите имя</span>
                   </div>
 
                   <div class="field">
                     <label for="phone">Телефон <span class="req">*</span></label>
-                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" required>
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="+7 (___) ___-__-__" maxlength="18" required>
                     <span class="field-error">Укажите телефон для связи</span>
                   </div>
 
                   <div class="field">
                     <label for="childName">Имя ребёнка <span class="req">*</span></label>
-                    <input id="childName" name="childName" type="text" placeholder="Имя" required>
+                    <input id="childName" name="childName" type="text" placeholder="Имя" pattern="[A-Za-zА-Яа-яЁё\s-]+" title="Только буквы, пробел и тире" maxlength="60" required>
                     <span class="field-error">Укажите имя ребёнка</span>
                   </div>
 
