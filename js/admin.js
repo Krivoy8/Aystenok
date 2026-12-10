@@ -99,6 +99,18 @@
   function teachersOfService(s) {
     return state.data.teachers.filter((t) => Array.isArray(t.services) && t.services.indexOf(s.id) !== -1);
   }
+
+  /* Если направление ведёт ровно один педагог, его цена повторяет цену направления. */
+  function syncPriceToSoleTeacher(service, field) {
+    const teachers = teachersOfService(service);
+    if (teachers.length !== 1) return;
+    const teacher = teachers[0];
+    teacher[field] = service[field];
+    const input = document.querySelector(
+      '[data-scope="teacher"][data-id="' + teacher.id + '"][data-field="' + field + '"]'
+    );
+    if (input) input.value = service[field] || '';
+  }
   function makeId(prefix) {
     return prefix + '-' + Math.random().toString(36).slice(2, 7);
   }
@@ -130,7 +142,8 @@
           '<label>Цена / занятие<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="priceSingle" value="' + esc(s.priceSingle || '') + '" placeholder="например, 500 ₽"></label>' +
         '</div>' +
         '<label class="admin-block">Описание<textarea class="admin-input" rows="3" data-scope="service" data-id="' + id + '" data-field="summary">' + esc(s.summary || '') + '</textarea></label>' +
-        '<div class="admin-derive">Педагоги: ' + (teachers.length ? teachers.map((t) => esc(t.shortName || t.name)).join(', ') : '— (выбираются в карточках педагогов)') + '</div>' +
+        '<div class="admin-derive">Педагоги: ' + (teachers.length ? teachers.map((t) => esc(t.shortName || t.name)).join(', ') : '— (выбираются в карточках педагогов)') +
+          (teachers.length === 1 ? ' · цена направления повторяется у педагога' : '') + '</div>' +
       '</article>';
   }
 
@@ -214,6 +227,7 @@
       item.helps[Number(el.dataset.index)] = el.value;
     } else if (field === 'priceMonth' || field === 'priceSingle') {
       item[field] = el.value.trim() === '' ? null : el.value.trim();
+      if (el.dataset.scope === 'service') syncPriceToSoleTeacher(item, field);
     } else {
       item[field] = el.value;
     }
