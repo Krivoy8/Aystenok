@@ -37,6 +37,7 @@
 .admin-btn--danger { background: #fff; border-color: #f0c2cc; color: #d23b57; }
 .admin-btn--danger:hover { background: #fdeef1; }
 .admin-btn--sm { min-height: 34px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+.admin-card__head .admin-btn svg { width: 15px; height: 15px; }
 .admin-btn[disabled] { opacity: .55; pointer-events: none; }
 
 .admin-setup {
@@ -66,7 +67,8 @@
   padding: 16px; box-shadow: 0 8px 22px rgba(58, 37, 122, .05);
 }
 .admin-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.admin-card__icon { font-size: 22px; flex: none; }
+.admin-card__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; color: #fff; background: linear-gradient(145deg, #7d5ff5, #4c32bd); box-shadow: 0 8px 18px -8px rgba(76, 50, 189, .6); }
+.admin-card__icon svg { width: 20px; height: 20px; }
 .admin-input--title { font-size: 16px; font-weight: 900; }
 
 .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

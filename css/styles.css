@@ -325,9 +325,12 @@ h2.section-title {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--purple-soft);
-  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(145deg, #7d5ff5, #4c32bd);
+  box-shadow: 0 6px 14px -4px rgba(76, 50, 189, .6);
 }
+
+.hero-badge span svg { width: 16px; height: 16px; }
 
 .hero h1 {
   font-size: clamp(38px, 5.4vw, 62px);
@@ -402,19 +405,18 @@ h2.section-title {
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  font-size: 18px;
+  flex: none;
+  color: #fff;
 }
+
+.float-chip__icon svg { width: 19px; height: 19px; }
 
 .float-chip small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
 
 .float-chip--1 { top: 8%; left: -2%; animation-delay: -1s; }
-.float-chip--1 .float-chip__icon { background: var(--pink-soft); }
 .float-chip--2 { top: 22%; right: -4%; animation-delay: -3s; }
-.float-chip--2 .float-chip__icon { background: var(--teal-soft); }
 .float-chip--3 { bottom: 9%; left: 0; animation-delay: -2s; }
-.float-chip--3 .float-chip__icon { background: var(--yellow-soft); }
 .float-chip--4 { bottom: 2%; right: 2%; animation-delay: -4s; }
-.float-chip--4 .float-chip__icon { background: var(--purple-soft); }
 
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
@@ -451,8 +453,10 @@ h2.section-title {
   height: 44px;
   border-radius: 14px;
   flex: none;
-  font-size: 20px;
+  color: #fff;
 }
+
+.trust-item__icon svg { width: 23px; height: 23px; }
 
 .trust-item strong { display: block; font-size: 16px; font-weight: 900; line-height: 1.2; }
 .trust-item span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -482,6 +486,14 @@ h2.section-title {
   border-color: var(--line-strong);
 }
 
+/* Насыщенные плашки для иконок: единый вид на всех страницах (белый значок на цвете). */
+.ic-pink   { background: linear-gradient(145deg, #ff8fbe, #ee4f96); box-shadow: 0 10px 22px -7px rgba(238, 79, 150, .5); }
+.ic-yellow { background: linear-gradient(145deg, #f9c33a, #e39a00); box-shadow: 0 10px 22px -7px rgba(227, 154, 0, .5); }
+.ic-purple { background: linear-gradient(145deg, #7d5ff5, #4c32bd); box-shadow: 0 10px 22px -7px rgba(76, 50, 189, .5); }
+.ic-teal   { background: linear-gradient(145deg, #28cdbb, #0e9683); box-shadow: 0 10px 22px -7px rgba(14, 150, 131, .5); }
+.ic-blue   { background: linear-gradient(145deg, #5cb3ff, #2f83d6); box-shadow: 0 10px 22px -7px rgba(47, 131, 214, .5); }
+.ic-orange { background: linear-gradient(145deg, #ffa15f, #e06f1f); box-shadow: 0 10px 22px -7px rgba(224, 111, 31, .5); }
+
 .service-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
 
 .service-icon {
@@ -490,9 +502,13 @@ h2.section-title {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  font-size: 26px;
   flex: none;
+  color: #fff;
+  background: linear-gradient(145deg, #7d5ff5, #4c32bd);
+  box-shadow: 0 10px 22px -7px rgba(76, 50, 189, .5);
 }
+
+.service-icon svg { width: 27px; height: 27px; }
 
 .service-card__age {
   padding: 5px 10px;
@@ -540,12 +556,12 @@ h2.section-title {
   border-radius: inherit;
 }
 
-.c-pink .service-icon { background: var(--pink-soft); }
-.c-yellow .service-icon { background: var(--yellow-soft); }
-.c-purple .service-icon { background: var(--purple-soft); }
-.c-teal .service-icon { background: var(--teal-soft); }
-.c-blue .service-icon { background: var(--blue-soft); }
-.c-orange .service-icon { background: var(--orange-soft); }
+.c-pink .service-icon   { background: linear-gradient(145deg, #ff8fbe, #ee4f96); box-shadow: 0 10px 22px -7px rgba(238, 79, 150, .5); }
+.c-yellow .service-icon { background: linear-gradient(145deg, #f9c33a, #e39a00); box-shadow: 0 10px 22px -7px rgba(227, 154, 0, .5); }
+.c-purple .service-icon { background: linear-gradient(145deg, #7d5ff5, #4c32bd); box-shadow: 0 10px 22px -7px rgba(76, 50, 189, .5); }
+.c-teal .service-icon   { background: linear-gradient(145deg, #28cdbb, #0e9683); box-shadow: 0 10px 22px -7px rgba(14, 150, 131, .5); }
+.c-blue .service-icon   { background: linear-gradient(145deg, #5cb3ff, #2f83d6); box-shadow: 0 10px 22px -7px rgba(47, 131, 214, .5); }
+.c-orange .service-icon { background: linear-gradient(145deg, #ffa15f, #e06f1f); box-shadow: 0 10px 22px -7px rgba(224, 111, 31, .5); }
 
 /* ============ Страница занятий ============ */
 .classes-filters {
@@ -850,10 +866,15 @@ h2.section-title {
 .news-card:hover .news-card__media img { transform: scale(1.04); }
 
 .news-card__media--empty {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  font-size: 44px;
+  color: #fff;
+  background: linear-gradient(140deg, #7d5ff5, #ee4f96);
 }
+
+.news-card__media--empty svg { width: 52px; height: 52px; opacity: .95; }
 
 .news-tag {
   position: absolute;
@@ -1223,7 +1244,19 @@ h2.section-title {
   color: var(--muted);
 }
 .news-empty.is-visible { display: block; }
-.news-empty__icon { font-size: 40px; margin-bottom: 10px; }
+.news-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(145deg, #7d5ff5, #4c32bd);
+  box-shadow: 0 12px 26px -10px rgba(76, 50, 189, .55);
+}
+
+.news-empty__icon svg { width: 34px; height: 34px; }
 
 .vk-note {
   display: flex;
