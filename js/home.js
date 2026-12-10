@@ -10,10 +10,19 @@
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
 
+  /* На главной показываем только несколько направлений — остальные на странице «Занятия». */
+  const FEATURED_SERVICE_IDS = ['early', 'school', 'speech', 'psych', 'english', 'art'];
+
+  function featuredServices() {
+    const byId = new Map((data.services || []).map((s) => [s.id, s]));
+    const picked = FEATURED_SERVICE_IDS.map((id) => byId.get(id)).filter(Boolean);
+    return picked.length >= 4 ? picked : (data.services || []).slice(0, 6);
+  }
+
   function renderServices() {
     const grid = document.getElementById('servicesGrid');
     if (!grid) return;
-    grid.innerHTML = data.services.map((s) => `
+    grid.innerHTML = featuredServices().map((s) => `
       <article class="service-card c-${s.color} reveal">
         <div class="service-card__top">
           <span class="service-icon" aria-hidden="true">${s.icon}</span>
