@@ -67,7 +67,7 @@
   padding: 16px; box-shadow: 0 8px 22px rgba(58, 37, 122, .05);
 }
 .admin-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.admin-card__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; color: #fff; background: linear-gradient(145deg, #7d5ff5, #4c32bd); box-shadow: 0 8px 18px -8px rgba(76, 50, 189, .6); }
+.admin-card__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none; color: #fff; }
 .admin-card__icon svg { width: 20px; height: 20px; }
 .admin-input--title { font-size: 16px; font-weight: 900; }
 
