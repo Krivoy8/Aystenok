@@ -108,6 +108,7 @@
       modalMedia.style.display = 'none';
       modalMedia.innerHTML = '';
     }
+    modal.classList.toggle('has-media', !!item.image);
 
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
