@@ -25,7 +25,7 @@
     grid.innerHTML = featuredServices().map((s) => `
       <article class="service-card c-${s.color} reveal">
         <div class="service-card__top">
-          <span class="service-icon" aria-hidden="true">${s.icon}</span>
+          <span class="service-icon ic-${ui.escapeHtml(s.color)}" aria-hidden="true">${ui.serviceIcon(s.icon)}</span>
           <span class="service-card__age">${s.ages}</span>
         </div>
         <h3>${s.title}</h3>
@@ -63,18 +63,18 @@
   }
 
   const NEWS_PLACEHOLDER_ICONS = {
-    'Мастер-классы': '🎨',
-    'Набор': '🎒',
-    'Праздники': '🎉',
-    'Занятия': '📚',
-    'Розыгрыши': '🎁',
-    'Жизнь центра': '🏡'
+    'Мастер-классы': 'palette',
+    'Набор': 'backpack',
+    'Праздники': 'sparkles',
+    'Занятия': 'book',
+    'Розыгрыши': 'gift',
+    'Жизнь центра': 'home'
   };
 
   function newsCard(item) {
     const media = item.image
       ? `<img src="${item.image}" alt="${item.title}" loading="lazy">`
-      : `<div class="news-card__media--empty" aria-hidden="true">${NEWS_PLACEHOLDER_ICONS[item.tag] || '📰'}</div>`;
+      : `<div class="news-card__media--empty" aria-hidden="true">${ui.serviceIcon(NEWS_PLACEHOLDER_ICONS[item.tag] || 'news')}</div>`;
     return `
       <article class="news-card reveal">
         <div class="news-card__media">

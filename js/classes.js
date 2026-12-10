@@ -82,7 +82,7 @@
     return `
       <article class="service-card c-${ui.escapeHtml(s.color)}">
         <div class="service-card__top">
-          <span class="service-icon" aria-hidden="true">${s.icon || '✨'}</span>
+          <span class="service-icon ic-${ui.escapeHtml(s.color)}" aria-hidden="true">${ui.serviceIcon(s.icon)}</span>
           <span class="service-card__age">${ui.escapeHtml(s.ages)}</span>
         </div>
         <h3>${title}</h3>

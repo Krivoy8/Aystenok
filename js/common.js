@@ -237,6 +237,94 @@
     return match ? match[0].trim() : text;
   }
 
+  /* ---------- Иконки: аккуратные линейные SVG вместо эмодзи ----------
+     Один набор в едином стиле (тонкая линия, скруглённые концы). Каждая
+     иконка задаётся коротким ключом; на сайте рисуется как SVG в цвете,
+     который задаётся фоном плашки. */
+  const ICON_PATHS = {
+    shapes:    '<circle cx="8" cy="8" r="5"/><rect x="11" y="11" width="10" height="10" rx="2.4"/>',
+    backpack:  '<path d="M6 9a6 6 0 0 1 12 0v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M6 14h12"/><path d="M10 18h4"/>',
+    volume:    '<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.7a5 5 0 0 1 0 6.6"/><path d="M18.6 5.6a9 9 0 0 1 0 12.8"/>',
+    heart:     '<path d="M12 20s-8-4.9-8-10.3A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.7C20 15.1 12 20 12 20Z"/>',
+    languages: '<path d="M2 5h12"/><path d="M8 3v2c0 4-2.5 7-6 8.5"/><path d="M4 9c1 2.5 3.5 4.5 6 5.5"/><path d="m13 21 4-11 4 11"/><path d="M14.5 17h7"/>',
+    calc:      '<rect x="4.5" y="2.5" width="15" height="19" rx="3"/><rect x="7.5" y="5.5" width="9" height="3.5" rx="1.2"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/>',
+    palette:   '<path d="M12 3C6.9 3 3 6.9 3 12s3.9 9 9 9c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c2.8 0 5-2.2 5-4.8C21 6.7 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor" stroke="none"/>',
+    activity:  '<path d="M22 12h-4l-3 8-4-16-3 8H2"/>',
+    book:      '<path d="M12 7v14"/><path d="M3 18a2 2 0 0 1 2-2h7v4H5a2 2 0 0 1-2-2Z"/><path d="M21 18a2 2 0 0 0-2-2h-7v4h7a2 2 0 0 0 2-2Z"/><path d="M3 6a2 2 0 0 1 2-2h7v12H5a2 2 0 0 1-2-2Z"/><path d="M21 6a2 2 0 0 0-2-2h-7v12h7a2 2 0 0 0 2-2Z"/>',
+    sparkles:  '<path d="M12 3.5 13.6 9 19 10.5 13.6 12 12 17.5 10.4 12 5 10.5 10.4 9Z"/><path d="M18.5 3.5v3M20 5h-3M5.5 16.5v2.5M6.8 17.8H4.3"/>',
+    gift:      '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M12 8.5V20"/><path d="M19 12.5V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5.5"/><path d="M7.7 8.5a2.3 2.3 0 0 1 0-4.6C11 3.9 12 8.5 12 8.5s1-4.6 4.3-4.6a2.3 2.3 0 0 1 0 4.6"/>',
+    home:      '<path d="M4 10.5 12 4l8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+    news:      '<path d="M4 21h15a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v13a2 2 0 0 1-2 2Z"/><path d="M4 21a2 2 0 0 1-2-2V9"/><path d="M10 7h7v4h-7Z"/><path d="M10 15h7M10 18h5"/>',
+    search:    '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    folder:    '<path d="M3 7.5a2 2 0 0 1 2-2h3.5l2 2H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    grad:      '<path d="M22 9.5 12 5 2 9.5l10 4.5 10-4.5Z"/><path d="M6 11.5V16c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-4.5"/>',
+    smile:     '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+    users:     '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.1a3.4 3.4 0 0 1 0 6.6"/><path d="M17.6 20a6.2 6.2 0 0 0-2.6-5"/>',
+    pin:       '<path d="M20 10.5c0 5.5-8 11-8 11s-8-5.5-8-11a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10.5" r="2.8"/>',
+    message:   '<path d="M7.7 19.5A8.5 8.5 0 1 0 4 16.4L2.5 21.5Z"/>'
+  };
+  const ICON_FALLBACK = 'sparkles';
+
+  /* Список иконок для выбора в админке: [ключ, подпись]. */
+  const ICON_LIST = [
+    ['shapes', 'Фигуры — раннее развитие'],
+    ['backpack', 'Рюкзак — к школе'],
+    ['volume', 'Речь — логопед'],
+    ['heart', 'Сердце — психолог'],
+    ['languages', 'Языки — английский'],
+    ['calc', 'Счёт — арифметика'],
+    ['palette', 'Палитра — творчество'],
+    ['activity', 'Пульс — ЛФК и массаж'],
+    ['book', 'Книга — русский язык'],
+    ['grad', 'Обучение — шапочка'],
+    ['smile', 'Ребёнок'],
+    ['users', 'Группа — люди'],
+    ['sparkles', 'Искры'],
+    ['gift', 'Подарок'],
+    ['home', 'Дом — жизнь центра'],
+    ['news', 'Новости — газета'],
+    ['search', 'Поиск'],
+    ['folder', 'Папка — список'],
+    ['pin', 'Адрес — метка'],
+    ['message', 'Сообщение — чат']
+  ];
+
+  /* Старые эмодзи → новая иконка: данные из базы работают без правок. */
+  const EMOJI_TO_ICON = {
+    '🧸': 'shapes', '🎒': 'backpack', '🗣': 'volume', '🧠': 'heart',
+    '🇬🇧': 'languages', '🔢': 'calc', '🎨': 'palette', '🤸': 'activity',
+    '📚': 'book', '🎉': 'sparkles', '🎁': 'gift', '🏡': 'home',
+    '📰': 'news', '🔎': 'search', '🗂': 'folder', '👩‍🏫': 'grad',
+    '👶': 'smile', '💬': 'message', '📍': 'pin', '✨': 'sparkles'
+  };
+
+  /* Ключ иконки, если значение распознано, иначе — как есть (ничего не теряем). */
+  function toIconKey(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw || ICON_PATHS[raw]) return raw;
+    if (EMOJI_TO_ICON[raw]) return EMOJI_TO_ICON[raw];
+    const bare = raw.replace(/[\uFE0F\u200D]/g, '');
+    if (EMOJI_TO_ICON[bare]) return EMOJI_TO_ICON[bare];
+    const first = Array.from(raw)[0];
+    if (first && EMOJI_TO_ICON[first]) return EMOJI_TO_ICON[first];
+    return raw;
+  }
+
+  /* Имя иконки для отрисовки (всегда из набора). */
+  function iconName(value) {
+    const key = toIconKey(value);
+    return ICON_PATHS[key] ? key : ICON_FALLBACK;
+  }
+
+  function iconSvg(name) {
+    const path = ICON_PATHS[iconName(name)];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+      + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+
+  /* Готовая иконка направления: принимает эмодзи, ключ или пусто. */
+  function serviceIcon(value) { return iconSvg(value); }
+
   /* Универсальная карточка педагога (главная и страница записи). */
   function teacherCard(t) {
     const short = firstSentence(t.about);
@@ -420,6 +508,11 @@
     sendRequest,
     firstSentence,
     formatPrice,
+    serviceIcon,
+    iconSvg,
+    iconName,
+    toIconKey,
+    ICON_LIST,
     teacherCard,
     openTeacherModal,
     closeTeacherModal,

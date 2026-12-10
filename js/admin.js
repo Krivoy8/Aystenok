@@ -17,6 +17,18 @@
   const toast = ui.toast || function (m) { if (m) window.alert(m); };
   const esc = ui.escapeHtml || function (s) { return String(s == null ? '' : s); };
   const formatPrice = ui.formatPrice || function (v) { return v == null ? '' : String(v); };
+  const serviceIcon = ui.serviceIcon || function () { return ''; };
+  const iconName = ui.iconName || function (v) { return v; };
+  const toIconKey = ui.toIconKey || function (v) { return v; };
+  const ICON_LIST = ui.ICON_LIST || [];
+
+  /* Выпадающий список иконок: подписи понятные, значение — короткий ключ. */
+  function iconOptions(value) {
+    const current = iconName(value);
+    return ICON_LIST.map(function (item) {
+      return '<option value="' + item[0] + '"' + (item[0] === current ? ' selected' : '') + '>' + esc(item[1]) + '</option>';
+    }).join('');
+  }
 
   const state = { data: null, secret: localStorage.getItem(SECRET_KEY) || '' };
 
@@ -46,6 +58,10 @@
       state.data = JSON.parse(JSON.stringify(window.AISTENOK));
     } else {
       throw new Error('Не удалось получить данные сайта');
+    }
+    /* Старые эмодзи в базе заменяем на ключи иконок — так они станут линейными значками. */
+    if (Array.isArray(state.data.services)) {
+      state.data.services.forEach(function (s) { s.icon = toIconKey(s.icon); });
     }
   }
 
@@ -141,12 +157,12 @@
     return '' +
       '<article class="admin-card" data-service="' + id + '">' +
         '<div class="admin-card__head">' +
-          '<span class="admin-card__icon">' + esc(s.icon || '•') + '</span>' +
+          '<span class="admin-card__icon">' + serviceIcon(s.icon) + '</span>' +
           '<input class="admin-input admin-input--title" data-scope="service" data-id="' + id + '" data-field="title" value="' + esc(s.title || '') + '" placeholder="Название направления">' +
-          '<button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-action="del-service" data-id="' + id + '" title="Удалить">✕</button>' +
+          '<button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-action="del-service" data-id="' + id + '" title="Удалить" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '</div>' +
         '<div class="admin-grid">' +
-          '<label>Иконка (эмодзи)<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="icon" value="' + esc(s.icon || '') + '"></label>' +
+          '<label>Иконка<select class="admin-input" data-scope="service" data-id="' + id + '" data-field="icon">' + iconOptions(s.icon) + '</select></label>' +
           '<label>Возраст<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="ages" value="' + esc(s.ages || '') + '"></label>' +
           '<label>Формат<input class="admin-input" data-scope="service" data-id="' + id + '" data-field="format" value="' + esc(s.format || '') + '"></label>' +
           '<label>Цвет<select class="admin-input" data-scope="service" data-id="' + id + '" data-field="color">' +
@@ -169,7 +185,7 @@
       '<article class="admin-card" data-teacher="' + id + '">' +
         '<div class="admin-card__head">' +
           '<input class="admin-input admin-input--title" data-scope="teacher" data-id="' + id + '" data-field="name" value="' + esc(t.name || '') + '" placeholder="ФИО педагога">' +
-          '<button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-action="del-teacher" data-id="' + id + '" title="Удалить">✕</button>' +
+          '<button class="admin-btn admin-btn--danger admin-btn--sm" type="button" data-action="del-teacher" data-id="' + id + '" title="Удалить" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '</div>' +
         '<div class="admin-teacher">' +
           '<div class="admin-teacher__photo">' +
@@ -247,7 +263,7 @@
     }
     if (field === 'icon') {
       const icon = el.closest('.admin-card').querySelector('.admin-card__icon');
-      if (icon) icon.textContent = el.value || '•';
+      if (icon) icon.innerHTML = serviceIcon(el.value);
     }
   }
 
@@ -287,7 +303,7 @@
 
     if (action === 'add-service') {
       state.data.services.push({
-        id: makeId('s'), icon: '✨', color: 'purple', title: 'Новое направление',
+        id: makeId('s'), icon: 'sparkles', color: 'purple', title: 'Новое направление',
         ages: '', format: '', priceMonth: null, priceSingle: null, summary: '', teacherIds: []
       });
       renderServices();

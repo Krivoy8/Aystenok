@@ -40,18 +40,18 @@
   }
 
   const PLACEHOLDER_ICONS = {
-    'Мастер-классы': '🎨',
-    'Набор': '🎒',
-    'Праздники': '🎉',
-    'Занятия': '📚',
-    'Розыгрыши': '🎁',
-    'Жизнь центра': '🏡'
+    'Мастер-классы': 'palette',
+    'Набор': 'backpack',
+    'Праздники': 'sparkles',
+    'Занятия': 'book',
+    'Розыгрыши': 'gift',
+    'Жизнь центра': 'home'
   };
 
   function card(item) {
     const media = item.image
       ? `<img src="${item.image}" alt="${item.title}" loading="lazy">`
-      : `<div class="news-card__media--empty" aria-hidden="true">${PLACEHOLDER_ICONS[item.tag] || '📰'}</div>`;
+      : `<div class="news-card__media--empty" aria-hidden="true">${ui.serviceIcon(PLACEHOLDER_ICONS[item.tag] || 'news')}</div>`;
     return `
       <article class="news-card" data-id="${item.id}">
         <div class="news-card__media">

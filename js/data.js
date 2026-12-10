@@ -24,7 +24,7 @@ window.AISTENOK = {
   services: [
     {
       id: 'early',
-      icon: '🧸',
+      icon: 'shapes',
       color: 'pink',
       title: 'Раннее развитие',
       ages: '1,5–3 года',
@@ -37,7 +37,7 @@ window.AISTENOK = {
     },
     {
       id: 'school',
-      icon: '🎒',
+      icon: 'backpack',
       color: 'yellow',
       title: 'Подготовка к школе',
       ages: '5–7 лет',
@@ -50,7 +50,7 @@ window.AISTENOK = {
     },
     {
       id: 'speech',
-      icon: '🗣️',
+      icon: 'volume',
       color: 'purple',
       title: 'Логопед и нейропедагог',
       ages: 'от 3 лет',
@@ -63,7 +63,7 @@ window.AISTENOK = {
     },
     {
       id: 'psych',
-      icon: '🧠',
+      icon: 'heart',
       color: 'teal',
       title: 'Педагог-психолог',
       ages: 'дети и родители',
@@ -76,7 +76,7 @@ window.AISTENOK = {
     },
     {
       id: 'english',
-      icon: '🇬🇧',
+      icon: 'languages',
       color: 'blue',
       title: 'Английский язык',
       ages: 'начальная школа',
@@ -89,7 +89,7 @@ window.AISTENOK = {
     },
     {
       id: 'mathread',
-      icon: '🔢',
+      icon: 'calc',
       color: 'orange',
       title: 'Ментальная арифметика и скорочтение',
       ages: 'от 5 лет',
@@ -102,7 +102,7 @@ window.AISTENOK = {
     },
     {
       id: 'art',
-      icon: '🎨',
+      icon: 'palette',
       color: 'pink',
       title: 'Творческая мастерская и изостудия',
       ages: '6–8 и 9–12 лет',
@@ -115,7 +115,7 @@ window.AISTENOK = {
     },
     {
       id: 'health',
-      icon: '🤸',
+      icon: 'activity',
       color: 'teal',
       title: 'ЛФК и детский массаж',
       ages: 'дети от 0 лет',
@@ -128,7 +128,7 @@ window.AISTENOK = {
     },
     {
       id: 'russian',
-      icon: '📚',
+      icon: 'book',
       color: 'yellow',
       title: 'Репетитор по русскому языку',
       ages: 'школьники',
