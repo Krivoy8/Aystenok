@@ -89,6 +89,8 @@
         if (item) openModal(item, btn);
       });
     });
+
+    ui.markNewsMedia(grid);
   }
 
   function openModal(item, trigger) {

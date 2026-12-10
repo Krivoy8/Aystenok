@@ -101,6 +101,7 @@
     const grid = document.getElementById('newsPreview');
     if (!grid) return;
     grid.innerHTML = news.slice(0, 3).map(newsCard).join('');
+    ui.markNewsMedia(grid);
   }
 
   /* Карусель фото интерьера: нативный свайп (scroll-snap) + стрелки и точки. */

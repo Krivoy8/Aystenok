@@ -325,6 +325,21 @@
   /* Готовая иконка направления: принимает эмодзи, ключ или пусто. */
   function serviceIcon(value) { return iconSvg(value); }
 
+  /* Вертикальным картинкам новостей даём более высокую рамку (3:4 вместо 16:10). */
+  function markNewsMedia(root) {
+    const scope = root || document;
+    scope.querySelectorAll('.news-card__media img').forEach((img) => {
+      const media = img.closest('.news-card__media');
+      if (!media) return;
+      const apply = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        media.classList.toggle('is-portrait', img.naturalHeight > img.naturalWidth * 1.02);
+      };
+      if (img.complete && img.naturalWidth) apply();
+      else img.addEventListener('load', apply, { once: true });
+    });
+  }
+
   /* Универсальная карточка педагога (главная и страница записи). */
   function teacherCard(t) {
     const short = firstSentence(t.about);
@@ -509,6 +524,7 @@
     firstSentence,
     formatPrice,
     serviceIcon,
+    markNewsMedia,
     iconSvg,
     iconName,
     toIconKey,
