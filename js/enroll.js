@@ -16,7 +16,61 @@
   const teacherPick = document.getElementById('teacherPick');
   const teacherHint = document.getElementById('teacherHint');
   const phoneInput = document.getElementById('phone');
+  const parentNameInput = document.getElementById('parentName');
+  const childNameInput = document.getElementById('childName');
   const params = new URLSearchParams(location.search);
+
+  /* Имя: только буквы, пробел и тире. */
+  const NAME_FORBIDDEN = /[^\p{L}\s-]/gu;
+
+  function sanitizeName(value) {
+    return String(value || '')
+      .replace(NAME_FORBIDDEN, '')
+      .replace(/\s+/g, ' ')
+      .replace(/-{2,}/g, '-');
+  }
+
+  function tidyName(input) {
+    input.value = sanitizeName(input.value).replace(/^[\s-]+|[\s-]+$/g, '');
+  }
+
+  function bindNameInput(input) {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const before = input.value.slice(0, input.selectionStart || 0);
+      const clean = sanitizeName(input.value);
+      if (clean === input.value) return;
+      const caret = sanitizeName(before).length;
+      input.value = clean;
+      try { input.setSelectionRange(caret, caret); } catch (e) { /* ignore */ }
+    });
+    input.addEventListener('blur', () => tidyName(input));
+  }
+
+  bindNameInput(parentNameInput);
+  bindNameInput(childNameInput);
+
+  /* Телефон: принимать только цифры и сразу подставлять маску. */
+  function phoneNationalDigits(value) {
+    let digits = String(value || '').replace(/\D/g, '');
+    if (digits.charAt(0) === '8' && digits.length > 1) digits = digits.slice(1);
+    else if (digits.charAt(0) === '7' && digits.length > 10) digits = digits.slice(1);
+    return digits.slice(0, 10);
+  }
+
+  function formatPhoneMask(digits) {
+    if (!digits) return '';
+    let out = '+7 (' + digits.slice(0, 3);
+    if (digits.length >= 3) out += ')';
+    if (digits.length > 3) out += ' ' + digits.slice(3, 6);
+    if (digits.length > 6) out += '-' + digits.slice(6, 8);
+    if (digits.length > 8) out += '-' + digits.slice(8, 10);
+    return out;
+  }
+
+  phoneInput.addEventListener('input', () => {
+    phoneInput.value = formatPhoneMask(phoneNationalDigits(phoneInput.value));
+  });
 
   const HINT_DIRECTION = 'Сначала выберите направление — покажем подходящих педагогов.';
   const HINT_CHOOSE = 'Можно выбрать педагога или оставить поле пустым — подберём при звонке.';
@@ -105,12 +159,17 @@
   function setError(field, hasError) { if (field) field.classList.toggle('has-error', hasError); }
   function fieldOf(input) { return input.closest('.field'); }
 
+  function validName(value) {
+    const v = String(value || '').trim();
+    return v.length >= 2 && /^\p{L}+(?:[\s-]+\p{L}+)*$/u.test(v);
+  }
+
   function validate() {
     let firstInvalid = null;
     const checks = [
-      [document.getElementById('parentName'), (v) => v.trim().length >= 2],
+      [parentNameInput, validName],
       [phoneInput, (v) => v.replace(/\D/g, '').length >= 10],
-      [document.getElementById('childName'), (v) => v.trim().length >= 2],
+      [childNameInput, validName],
       [document.getElementById('childAge'), (v) => v.trim().length >= 1],
       [directionSelect, (v) => Boolean(v)]
     ];
@@ -202,7 +261,7 @@
     formWrap.style.display = '';
     successPanel.classList.remove('is-visible');
     renderTeacherSlider('');
-    document.getElementById('parentName').focus();
+    parentNameInput.focus();
   }
 
   /* Первичное заполнение — после загрузки данных из общей базы. */
@@ -240,6 +299,8 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    tidyName(parentNameInput);
+    tidyName(childNameInput);
     if (!validate()) {
       ui.toast('Проверьте выделенные поля', 'error');
       return;
@@ -249,9 +310,9 @@
     const teacher = teacherById(teacherInput.value);
 
     const payload = {
-      parentName: document.getElementById('parentName').value.trim(),
+      parentName: parentNameInput.value.trim(),
       phone: normalizePhone(phoneInput.value),
-      childName: document.getElementById('childName').value.trim(),
+      childName: childNameInput.value.trim(),
       childAge: document.getElementById('childAge').value.trim(),
       directionTitle: direction ? direction.title : '',
       teacherName: teacher ? teacher.name : '',
