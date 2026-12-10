@@ -17,6 +17,21 @@
   <meta name="twitter:image" content="assets/logo.jpg">
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+  /* Заставка «Кубики АИСТЁНОК»: показываем один раз за сессию. */
+  (function () {
+    var d = document.documentElement;
+    try {
+      var seen = sessionStorage.getItem('aistenok_intro') === '1';
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (seen || reduce) return;
+      d.classList.add('intro-active');
+      try { sessionStorage.setItem('aistenok_intro', '1'); } catch (e) {}
+      /* Страховка: если что-то пойдёт не так — всё равно открыть сайт. */
+      setTimeout(function () { d.classList.remove('intro-active'); }, 4200);
+    } catch (e) {}
+  })();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,6 +52,39 @@
   </script>
 </head>
 <body data-page="home">
+
+  <!-- Заставка: кубики собирают слово «АИСТЁНОК», затем появляется подпись -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__inner">
+      <div class="intro__cubes" id="introCubes"></div>
+      <div class="intro__caption">Центр детского развития</div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var d = document.documentElement;
+    var overlay = document.getElementById('intro');
+    if (!overlay || !d.classList.contains('intro-active')) return;
+    var stage = document.getElementById('introCubes');
+    var letters = ['А', 'И', 'С', 'Т', 'Ё', 'Н', 'О', 'К'];
+    var colors = ['#6c4cf1', '#ff6fae', '#1fc8b6', '#ffc83d', '#ff8a3d', '#4aa8ff', '#8a5cf1', '#12b6c9'];
+    if (stage && !stage.children.length) {
+      stage.innerHTML = letters.map(function (ch, i) {
+        var faces = ['front', 'back', 'right', 'left', 'top', 'bottom'].map(function (f) {
+          return '<span class="cube__face cube__face--' + f + '"><span class="cube__letter">' + ch + '</span></span>';
+        }).join('');
+        var dx = (i * 37 % 90) - 45;
+        return '<div class="cube" style="--i:' + i + ';--c:' + colors[i % colors.length] + ';--dx:' + dx + 'px">' + faces + '</div>';
+      }).join('');
+    }
+    overlay.addEventListener('animationend', function (event) {
+      if (event.animationName === 'introOut') {
+        overlay.style.display = 'none';
+        d.classList.remove('intro-active');
+      }
+    });
+  })();
+  </script>
 
   <header class="site-header">
     <div class="container header-inner">
