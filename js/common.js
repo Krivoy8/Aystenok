@@ -360,6 +360,19 @@
     return arr;
   }
 
+  /* Фамилия и имя — обычным шрифтом, отчество — мелким (имя занимает 1–2 строки). */
+  function teacherNameHtml(name) {
+    const parts = String(name || '').trim().split(/\s+/);
+    if (parts.length <= 2) return escapeHtml(name);
+    return escapeHtml(parts.slice(0, 2).join(' ')) +
+      ' <span class="teacher-name__patr">' + escapeHtml(parts.slice(2).join(' ')) + '</span>';
+  }
+
+  /* Цветной тег специализации (по цвету педагога). */
+  function roleClass(color) {
+    return 'teacher-role role--' + (color || 'purple');
+  }
+
   /* Универсальная карточка педагога (главная и страница записи). */
   function teacherCard(t) {
     const short = firstSentence(t.about);
@@ -371,12 +384,11 @@
       <article class="teacher-card${lead ? ' teacher-card--lead' : ''} reveal">
         <div class="teacher-card__photo">
           <img src="${t.photo}" alt="${escapeHtml(t.name)}" loading="lazy">
-          <span class="teacher-card__badge">${escapeHtml(t.role)}</span>
         </div>
         <div class="teacher-card__body">
           ${lead ? `<span class="teacher-card__eyebrow">${escapeHtml(leadTeacherBadge())}</span>` : ''}
-          <h3>${escapeHtml(t.name)}</h3>
-          <div class="teacher-role">${escapeHtml(t.role)}</div>
+          <h3 class="teacher-name">${teacherNameHtml(t.name)}</h3>
+          <div class="${roleClass(t.color)}">${escapeHtml(t.role)}</div>
           <p class="teacher-about">${escapeHtml(short)}<span class="teacher-about__rest">${escapeHtml(rest)}</span></p>
           <ul class="teacher-helps">
             ${t.helps.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
@@ -443,6 +455,7 @@
 
     modal.querySelector('.modal__media img').src = t.photo;
     modal.querySelector('.modal__media img').alt = t.name;
+    field('role').className = roleClass(t.color);
     field('role').textContent = t.role;
     field('name').textContent = t.name;
     field('about').textContent = t.about;

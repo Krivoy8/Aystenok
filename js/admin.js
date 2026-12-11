@@ -356,8 +356,14 @@
     }
   }
 
-  /* ---------- Обрезка фото ---------- */
-  const crop = { open: false, iw: 0, ih: 0, Fw: 0, Fh: 0, k: 1, z: 1, tx: 0, ty: 0, dragging: false, lastX: 0, lastY: 0, teacher: null };
+  /* ---------- Обрезка фото (масштаб + рамка по краям) ---------- */
+  const crop = {
+    open: false, iw: 0, ih: 0, Fw: 0, Fh: 0, k: 1, z: 1, tx: 0, ty: 0,
+    /* Рамка обрезки в координатах сцены */
+    fx: 0, fy: 0, fw: 0, fh: 0,
+    mode: null, handle: '', teacher: null,
+    sx0: 0, sy0: 0, fx0: 0, fy0: 0, fw0: 0, fh0: 0, tx0: 0, ty0: 0
+  };
 
   function openCropper(src, teacher) {
     crop.teacher = teacher;
@@ -378,7 +384,10 @@
     crop.ih = $('#cropImg').naturalHeight || rect.height;
     crop.k = Math.max(crop.Fw / crop.iw, crop.Fh / crop.ih);
     crop.z = 1; crop.tx = 0; crop.ty = 0;
-    $('#cropZoom').value = '1';
+    /* По умолчанию рамка занимает всю сцену */
+    crop.fx = 0; crop.fy = 0; crop.fw = crop.Fw; crop.fh = crop.Fh;
+    const zoom = $('#cropZoom');
+    if (zoom) zoom.value = '1';
     updateCrop();
   }
 
@@ -396,12 +405,28 @@
     img.style.height = dispH + 'px';
     img.style.left = left + 'px';
     img.style.top = top + 'px';
+
+    /* Рамку держим внутри сцены */
+    const min = 40;
+    crop.fw = Math.max(min, Math.min(crop.fw, crop.Fw));
+    crop.fh = Math.max(min, Math.min(crop.fh, crop.Fh));
+    crop.fx = Math.min(Math.max(0, crop.fx), crop.Fw - crop.fw);
+    crop.fy = Math.min(Math.max(0, crop.fy), crop.Fh - crop.fh);
+    const frame = $('#cropFrame');
+    if (frame) {
+      frame.style.left = crop.fx + 'px';
+      frame.style.top = crop.fy + 'px';
+      frame.style.width = crop.fw + 'px';
+      frame.style.height = crop.fh + 'px';
+    }
   }
 
   function closeCrop() {
-    $('#crop').hidden = true;
+    const box = $('#crop');
+    if (box) box.hidden = true;
     document.body.classList.remove('no-scroll');
     crop.open = false;
+    crop.mode = null;
     crop.teacher = null;
   }
 
@@ -412,13 +437,21 @@
     const left = (crop.Fw - dispW) / 2 + crop.tx;
     const top = (crop.Fh - dispH) / 2 + crop.ty;
     const scale = crop.k * crop.z;
-    const sx = (0 - left) / scale;
-    const sy = (0 - top) / scale;
-    const sw = crop.Fw / scale;
-    const sh = crop.Fh / scale;
 
-    const outW = 800;
-    const outH = Math.round(outW * crop.Fh / crop.Fw);
+    /* Область источника = текущая рамка */
+    let sx = (crop.fx - left) / scale;
+    let sy = (crop.fy - top) / scale;
+    let sw = crop.fw / scale;
+    let sh = crop.fh / scale;
+    sx = Math.max(0, Math.min(sx, crop.iw - 1));
+    sy = Math.max(0, Math.min(sy, crop.ih - 1));
+    sw = Math.min(sw, crop.iw - sx);
+    sh = Math.min(sh, crop.ih - sy);
+    if (sw < 1 || sh < 1) { toast('Область обрезки слишком мала'); return; }
+
+    let outW = 800;
+    let outH = Math.round(outW * sh / sw);
+    if (outH > 1200) { outH = 1200; outW = Math.round(outH * sw / sh); }
     const canvas = document.createElement('canvas');
     canvas.width = outW; canvas.height = outH;
     const ctx = canvas.getContext('2d');
@@ -489,20 +522,44 @@
 
     const stage = $('#cropStage');
     stage.addEventListener('pointerdown', (e) => {
-      crop.dragging = true; crop.lastX = e.clientX; crop.lastY = e.clientY;
+      const handle = e.target.closest && e.target.closest('[data-h]');
+      const inFrame = e.target.closest && e.target.closest('#cropFrame');
+      crop.sx0 = e.clientX; crop.sy0 = e.clientY;
+      crop.fx0 = crop.fx; crop.fy0 = crop.fy; crop.fw0 = crop.fw; crop.fh0 = crop.fh;
+      crop.tx0 = crop.tx; crop.ty0 = crop.ty;
+      if (handle) { crop.mode = 'resize'; crop.handle = handle.getAttribute('data-h') || ''; }
+      else if (inFrame) { crop.mode = 'move'; }
+      else { crop.mode = 'pan'; }
       try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      e.preventDefault();
     });
     stage.addEventListener('pointermove', (e) => {
-      if (!crop.dragging) return;
-      crop.tx += e.clientX - crop.lastX;
-      crop.ty += e.clientY - crop.lastY;
-      crop.lastX = e.clientX; crop.lastY = e.clientY;
+      if (!crop.mode) return;
+      const dx = e.clientX - crop.sx0;
+      const dy = e.clientY - crop.sy0;
+      if (crop.mode === 'pan') {
+        crop.tx = crop.tx0 + dx;
+        crop.ty = crop.ty0 + dy;
+      } else if (crop.mode === 'move') {
+        crop.fx = crop.fx0 + dx;
+        crop.fy = crop.fy0 + dy;
+      } else if (crop.mode === 'resize') {
+        const min = 40;
+        let L = crop.fx0, T = crop.fy0, R = crop.fx0 + crop.fw0, B = crop.fy0 + crop.fh0;
+        const h = crop.handle;
+        if (h.indexOf('w') !== -1) L = Math.max(0, Math.min(crop.fx0 + dx, R - min));
+        if (h.indexOf('e') !== -1) R = Math.min(crop.Fw, Math.max(crop.fx0 + crop.fw0 + dx, L + min));
+        if (h.indexOf('n') !== -1) T = Math.max(0, Math.min(crop.fy0 + dy, B - min));
+        if (h.indexOf('s') !== -1) B = Math.min(crop.Fh, Math.max(crop.fy0 + crop.fh0 + dy, T + min));
+        crop.fx = L; crop.fy = T; crop.fw = R - L; crop.fh = B - T;
+      }
       updateCrop();
     });
     stage.addEventListener('pointerup', (e) => {
-      crop.dragging = false;
+      crop.mode = null;
       try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     });
+    stage.addEventListener('pointercancel', () => { crop.mode = null; });
     $('#cropZoom').addEventListener('input', (e) => { crop.z = Number(e.target.value) || 1; updateCrop(); });
     $('#cropApply').addEventListener('click', applyCrop);
     document.querySelectorAll('[data-crop-close]').forEach((el) => el.addEventListener('click', closeCrop));
