@@ -86,8 +86,9 @@ textarea.admin-input { resize: vertical; line-height: 1.4; }
 
 .admin-derive { margin-top: 10px; font-size: 12.5px; color: var(--muted-2, #9a92b5); font-weight: 700; }
 
-.admin-teacher { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: start; }
+.admin-teacher { display: grid; grid-template-columns: 130px 130px 1fr; gap: 16px; align-items: start; }
 .admin-teacher__photo { position: relative; }
+.admin-photo-label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: var(--muted, #6f6790); margin-bottom: 6px; text-align: center; }
 .admin-teacher__photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: var(--soft-2, #f1edfb); display: block; }
 .admin-photo-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 
@@ -125,6 +126,19 @@ textarea.admin-input { resize: vertical; line-height: 1.4; }
 .crop__handle[data-h="s"]  { left: 50%; bottom: 0; margin-left: -8px; cursor: ns-resize; }
 .crop__handle[data-h="sw"] { left: 0; bottom: 0; cursor: nesw-resize; }
 .crop__handle[data-h="w"]  { left: 0; top: 50%; margin-top: -8px; cursor: ew-resize; }
+.crop__grip {
+  position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: rgba(255, 255, 255, .94); color: #4c32bd; cursor: move; z-index: 3;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+}
+.crop__grip svg { width: 18px; height: 18px; }
+.crop__preview-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.crop__preview { flex: 0 0 auto; border-radius: 12px; overflow: hidden; background: #ece7f7; box-shadow: 0 6px 18px rgba(24, 15, 52, .16); }
+.crop__preview canvas { display: block; width: 120px; height: auto; }
+.crop__preview-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.crop__preview-label { font-weight: 900; font-size: 13px; color: var(--purple-dark, #4c32bd); }
+.crop__preview-hint { font-size: 12px; line-height: 1.45; color: var(--muted-2, #9a92b5); }
 .crop__controls { margin-top: 14px; display: grid; gap: 12px; }
 .crop__zoom { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: var(--muted, #6f6790); }
 .crop__zoom input { flex: 1; }
