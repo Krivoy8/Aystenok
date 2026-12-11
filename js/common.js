@@ -373,6 +373,14 @@
     return 'teacher-role role--' + (color || 'purple');
   }
 
+  /* Фото педагога: на телефоне может использоваться отдельный кадр (photoMobile). */
+  function teacherPhotoHtml(t) {
+    const mob = t.photoMobile
+      ? `<source media="(max-width: 720px)" srcset="${escapeHtml(t.photoMobile)}">`
+      : '';
+    return `<picture>${mob}<img src="${escapeHtml(t.photo)}" alt="${escapeHtml(t.name)}" loading="lazy"></picture>`;
+  }
+
   /* Универсальная карточка педагога (главная и страница записи). */
   function teacherCard(t) {
     const short = firstSentence(t.about);
@@ -383,7 +391,7 @@
     return `
       <article class="teacher-card${lead ? ' teacher-card--lead' : ''} reveal">
         <div class="teacher-card__photo">
-          <img src="${t.photo}" alt="${escapeHtml(t.name)}" loading="lazy">
+          ${teacherPhotoHtml(t)}
         </div>
         <div class="teacher-card__body">
           ${lead ? `<span class="teacher-card__eyebrow">${escapeHtml(leadTeacherBadge())}</span>` : ''}
@@ -453,8 +461,7 @@
     const modal = ensureTeacherModal();
     const field = (name) => modal.querySelector(`[data-field="${name}"]`);
 
-    modal.querySelector('.modal__media img').src = t.photo;
-    modal.querySelector('.modal__media img').alt = t.name;
+    modal.querySelector('.modal__media').innerHTML = teacherPhotoHtml(t);
     field('role').className = roleClass(t.color);
     field('role').textContent = t.role;
     field('name').textContent = t.name;

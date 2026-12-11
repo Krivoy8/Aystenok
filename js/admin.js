@@ -197,10 +197,20 @@
         '</div>' +
         '<div class="admin-teacher">' +
           '<div class="admin-teacher__photo">' +
-            '<img src="' + esc(t.photo || 'assets/logo.jpg') + '" alt="Фото">' +
+            '<span class="admin-photo-label">Компьютер</span>' +
+            '<img src="' + esc(t.photo || 'assets/logo.jpg') + '" alt="Фото для компьютера">' +
             '<div class="admin-photo-actions">' +
-              '<label class="admin-btn admin-btn--sm admin-btn--ghost">Загрузить фото<input type="file" accept="image/*" hidden data-action="pick-photo" data-id="' + id + '"></label>' +
-              '<button class="admin-btn admin-btn--sm admin-btn--ghost" type="button" data-action="crop-photo" data-id="' + id + '">Обрезать</button>' +
+              '<label class="admin-btn admin-btn--sm admin-btn--ghost">Загрузить<input type="file" accept="image/*" hidden data-action="pick-photo" data-target="photo" data-id="' + id + '"></label>' +
+              '<button class="admin-btn admin-btn--sm admin-btn--ghost" type="button" data-action="crop-photo" data-target="photo" data-id="' + id + '">Обрезать</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="admin-teacher__photo">' +
+            '<span class="admin-photo-label">Телефон</span>' +
+            '<img src="' + esc(t.photoMobile || t.photo || 'assets/logo.jpg') + '" alt="Фото для телефона">' +
+            '<div class="admin-photo-actions">' +
+              '<label class="admin-btn admin-btn--sm admin-btn--ghost">Загрузить<input type="file" accept="image/*" hidden data-action="pick-photo" data-target="photoMobile" data-id="' + id + '"></label>' +
+              '<button class="admin-btn admin-btn--sm admin-btn--ghost" type="button" data-action="crop-photo" data-target="photoMobile" data-id="' + id + '">Обрезать</button>' +
+              (t.photoMobile ? '<button class="admin-btn admin-btn--sm admin-btn--danger" type="button" data-action="clear-photo-mobile" data-id="' + id + '">Убрать</button>' : '') +
             '</div>' +
           '</div>' +
           '<div class="admin-teacher__fields">' +
@@ -306,7 +316,7 @@
     if (el.matches && el.matches('[data-action="pick-photo"]')) {
       const file = el.files && el.files[0];
       el.value = '';
-      if (file) openCropper(URL.createObjectURL(file), getTeacher(el.dataset.id));
+      if (file) openCropper(URL.createObjectURL(file), getTeacher(el.dataset.id), el.dataset.target || 'photo');
     }
   }
 
@@ -332,7 +342,7 @@
       }
     } else if (action === 'add-teacher') {
       state.data.teachers.push({
-        id: makeId('t'), name: 'Новый педагог', shortName: '', role: '', photo: 'assets/logo.jpg',
+        id: makeId('t'), name: 'Новый педагог', shortName: '', role: '', photo: 'assets/logo.jpg', photoMobile: '',
         color: 'purple', about: '', helps: [], priceMonth: null, priceSingle: null, priceNote: '', services: []
       });
       renderTeachers();
@@ -352,7 +362,16 @@
       if (t && Array.isArray(t.helps)) { t.helps.splice(Number(btn.dataset.index), 1); renderTeachers(); }
     } else if (action === 'crop-photo') {
       const t = getTeacher(id);
-      if (t && t.photo) openCropper(t.photo, t);
+      const target = btn.dataset.target === 'photoMobile' ? 'photoMobile' : 'photo';
+      const src = target === 'photoMobile' ? (t && (t.photoMobile || t.photo)) : (t && t.photo);
+      if (t && src) openCropper(src, t, target);
+    } else if (action === 'clear-photo-mobile') {
+      const t = getTeacher(id);
+      if (t && window.confirm('Убрать отдельное фото для телефона? На телефоне будет использоваться фото для компьютера.')) {
+        t.photoMobile = '';
+        renderTeachers();
+        toast('Мобильное фото убрано');
+      }
     }
   }
 
@@ -361,15 +380,30 @@
     open: false, iw: 0, ih: 0, Fw: 0, Fh: 0, k: 1, z: 1, tx: 0, ty: 0,
     /* Рамка обрезки в координатах сцены */
     fx: 0, fy: 0, fw: 0, fh: 0,
-    mode: null, handle: '', teacher: null,
+    mode: null, handle: '', teacher: null, target: 'photo', tainted: false,
     sx0: 0, sy0: 0, fx0: 0, fy0: 0, fw0: 0, fh0: 0, tx0: 0, ty0: 0
   };
 
-  function openCropper(src, teacher) {
+  /* Пропорции кадра для разных версий сайта: компьютер 3:4, телефон 4:5. */
+  const CROP_RATIO = { photo: 3 / 4, photoMobile: 4 / 5 };
+
+  function openCropper(src, teacher, target) {
     crop.teacher = teacher;
+    crop.target = target === 'photoMobile' ? 'photoMobile' : 'photo';
+    crop.tainted = false;
     const img = $('#cropImg');
     img.onload = initCrop;
+    img.onerror = function () {
+      /* Если хранилище не отдаёт CORS — грузим без crossOrigin (обрезать будет нельзя,
+         но кадр виден). */
+      if (img.crossOrigin) { img.crossOrigin = null; crop.tainted = true; img.src = src; }
+      else { toast('Не удалось открыть фото', 'error'); }
+    };
+    /* crossOrigin нужен, чтобы canvas смог сохранить обрезанное фото. */
+    img.crossOrigin = /^https?:/i.test(src) ? 'anonymous' : null;
     img.src = src;
+    const label = $('#cropPreviewLabel');
+    if (label) label.textContent = crop.target === 'photoMobile' ? 'Телефон' : 'Компьютер';
     $('#crop').hidden = false;
     document.body.classList.add('no-scroll');
     crop.open = true;
@@ -377,6 +411,8 @@
 
   function initCrop() {
     const stage = $('#cropStage');
+    /* Пропорции сцены зависят от выбранной версии сайта. */
+    stage.style.aspectRatio = String(CROP_RATIO[crop.target] || 3 / 4);
     const rect = stage.getBoundingClientRect();
     crop.Fw = rect.width;
     crop.Fh = rect.height;
@@ -391,10 +427,21 @@
     updateCrop();
   }
 
-  function updateCrop() {
-    const img = $('#cropImg');
+  /* Положение и масштаб фото на сцене. */
+  function cropGeometry() {
     const dispW = crop.iw * crop.k * crop.z;
     const dispH = crop.ih * crop.k * crop.z;
+    const left = (crop.Fw - dispW) / 2 + crop.tx;
+    const top = (crop.Fh - dispH) / 2 + crop.ty;
+    const scale = crop.k * crop.z;
+    return { dispW: dispW, dispH: dispH, left: left, top: top, scale: scale };
+  }
+
+  function updateCrop() {
+    const img = $('#cropImg');
+    const g = cropGeometry();
+    const dispW = g.dispW, dispH = g.dispH;
+    /* Фото всегда закрывает сцену целиком (без белых полей). */
     const maxX = Math.max(0, (dispW - crop.Fw) / 2);
     const maxY = Math.max(0, (dispH - crop.Fh) / 2);
     crop.tx = Math.min(maxX, Math.max(-maxX, crop.tx));
@@ -419,6 +466,30 @@
       frame.style.width = crop.fw + 'px';
       frame.style.height = crop.fh + 'px';
     }
+    drawPreview();
+  }
+
+  /* Предпросмотр: как обрезанное фото будет выглядеть в карточке. */
+  function drawPreview() {
+    const canvas = $('#cropPreview');
+    if (!canvas) return;
+    const ratio = CROP_RATIO[crop.target] || 3 / 4;
+    const pw = 120;
+    const ph = Math.round(pw / ratio);
+    if (canvas.width !== pw) canvas.width = pw;
+    if (canvas.height !== ph) canvas.height = ph;
+    const g = cropGeometry();
+    const sx = (crop.fx - g.left) / g.scale;
+    const sy = (crop.fy - g.top) / g.scale;
+    const sw = crop.fw / g.scale;
+    const sh = crop.fh / g.scale;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.fillStyle = '#ece7f7';
+    ctx.fillRect(0, 0, pw, ph);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    try { ctx.drawImage($('#cropImg'), sx, sy, sw, sh, 0, 0, pw, ph); } catch (e) { /* ignore */ }
   }
 
   function closeCrop() {
@@ -430,28 +501,45 @@
     crop.teacher = null;
   }
 
+  /* Сохранение обрезанного фото в выбранный слот (photo / photoMobile). */
+  function saveCropped(blob, teacher, target) {
+    if (!blob || !teacher) { closeCrop(); return; }
+    if (!state.secret) { closeCrop(); toast('Сначала введите пароль, чтобы загрузить фото', 'error'); return; }
+    closeCrop();
+    setStatus('Загружаю фото…');
+    const suffix = target === 'photoMobile' ? '-m' : '';
+    const fileName = teacher.id + suffix + '-' + Date.now() + '.jpg';
+    uploadImage(fileName, blob)
+      .then((url) => {
+        teacher[target] = url;
+        renderTeachers();
+        setStatus('Фото загружено. Не забудьте «Сохранить изменения».', 'ok');
+        toast(target === 'photoMobile' ? 'Мобильное фото обновлено' : 'Фото обновлено', 'success');
+      })
+      .catch((err) => {
+        setStatus('Ошибка загрузки фото: ' + err.message, true);
+        toast('Ошибка загрузки фото: ' + err.message, 'error');
+      });
+  }
+
   function applyCrop() {
     const img = $('#cropImg');
-    const dispW = crop.iw * crop.k * crop.z;
-    const dispH = crop.ih * crop.k * crop.z;
-    const left = (crop.Fw - dispW) / 2 + crop.tx;
-    const top = (crop.Fh - dispH) / 2 + crop.ty;
-    const scale = crop.k * crop.z;
+    const g = cropGeometry();
 
     /* Область источника = текущая рамка */
-    let sx = (crop.fx - left) / scale;
-    let sy = (crop.fy - top) / scale;
-    let sw = crop.fw / scale;
-    let sh = crop.fh / scale;
+    let sx = (crop.fx - g.left) / g.scale;
+    let sy = (crop.fy - g.top) / g.scale;
+    let sw = crop.fw / g.scale;
+    let sh = crop.fh / g.scale;
     sx = Math.max(0, Math.min(sx, crop.iw - 1));
     sy = Math.max(0, Math.min(sy, crop.ih - 1));
     sw = Math.min(sw, crop.iw - sx);
     sh = Math.min(sh, crop.ih - sy);
     if (sw < 1 || sh < 1) { toast('Область обрезки слишком мала'); return; }
 
-    let outW = 800;
+    let outW = 900;
     let outH = Math.round(outW * sh / sw);
-    if (outH > 1200) { outH = 1200; outW = Math.round(outH * sw / sh); }
+    if (outH > 1400) { outH = 1400; outW = Math.round(outH * sw / sh); }
     const canvas = document.createElement('canvas');
     canvas.width = outW; canvas.height = outH;
     const ctx = canvas.getContext('2d');
@@ -467,23 +555,13 @@
     }
 
     const teacher = crop.teacher;
-    canvas.toBlob(async (blob) => {
-      if (!blob || !teacher) { closeCrop(); return; }
-      if (!state.secret) { closeCrop(); toast('Сначала введите пароль, чтобы загрузить фото', 'error'); return; }
-      closeCrop();
-      setStatus('Загружаю фото…');
-      try {
-        const fileName = teacher.id + '-' + Date.now() + '.jpg';
-        const url = await uploadImage(fileName, blob);
-        teacher.photo = url;
-        renderTeachers();
-        setStatus('Фото загружено. Не забудьте «Сохранить изменения».', 'ok');
-        toast('Фото обновлено', 'success');
-      } catch (e) {
-        setStatus('Ошибка загрузки фото: ' + e.message, true);
-        toast('Ошибка загрузки фото: ' + e.message, 'error');
-      }
-    }, 'image/jpeg', 0.88);
+    const target = crop.target;
+    /* toBlob бросает SecurityError, если фото с чужого домена без CORS. */
+    try {
+      canvas.toBlob(function (blob) { saveCropped(blob, teacher, target); }, 'image/jpeg', 0.88);
+    } catch (e) {
+      toast('Браузер не смог сохранить фото (нет доступа CORS). Попробуйте загрузить файл заново.', 'error');
+    }
   }
 
   /* ---------- Запуск ---------- */
@@ -523,12 +601,12 @@
     const stage = $('#cropStage');
     stage.addEventListener('pointerdown', (e) => {
       const handle = e.target.closest && e.target.closest('[data-h]');
-      const inFrame = e.target.closest && e.target.closest('#cropFrame');
+      const grip = e.target.closest && e.target.closest('[data-grip]');
       crop.sx0 = e.clientX; crop.sy0 = e.clientY;
       crop.fx0 = crop.fx; crop.fy0 = crop.fy; crop.fw0 = crop.fw; crop.fh0 = crop.fh;
       crop.tx0 = crop.tx; crop.ty0 = crop.ty;
       if (handle) { crop.mode = 'resize'; crop.handle = handle.getAttribute('data-h') || ''; }
-      else if (inFrame) { crop.mode = 'move'; }
+      else if (grip) { crop.mode = 'move'; }
       else { crop.mode = 'pan'; }
       try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       e.preventDefault();
