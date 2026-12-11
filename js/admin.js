@@ -138,6 +138,17 @@
     return state.data.teachers.filter((t) => Array.isArray(t.services) && t.services.indexOf(s.id) !== -1);
   }
 
+  /* Направление, связанное с педагогом «один-к-одному»: у педагога ровно одно
+     направление, и это направление ведёт только он. */
+  function soleService(teacher) {
+    const ids = Array.isArray(teacher.services) ? teacher.services : [];
+    if (ids.length !== 1) return null;
+    const service = getService(ids[0]);
+    if (!service) return null;
+    if (teachersOfService(service).length !== 1) return null;
+    return service;
+  }
+
   /* Если направление ведёт ровно один педагог, его цена повторяет цену направления. */
   function syncPriceToSoleTeacher(service, field) {
     const teachers = teachersOfService(service);
@@ -148,6 +159,17 @@
       '[data-scope="teacher"][data-id="' + teacher.id + '"][data-field="' + field + '"]'
     );
     if (input) input.value = service[field] || '';
+  }
+
+  /* Обратная связь: цена педагога повторяется у его единственного направления. */
+  function syncPriceToSoleService(teacher, field) {
+    const service = soleService(teacher);
+    if (!service) return;
+    service[field] = teacher[field];
+    const input = document.querySelector(
+      '[data-scope="service"][data-id="' + service.id + '"][data-field="' + field + '"]'
+    );
+    if (input) input.value = teacher[field] || '';
   }
   function makeId(prefix) {
     return prefix + '-' + Math.random().toString(36).slice(2, 7);
@@ -189,6 +211,7 @@
     const id = esc(t.id);
     const helps = Array.isArray(t.helps) ? t.helps : [];
     const services = Array.isArray(t.services) ? t.services : [];
+    const sole = soleService(t);
     return '' +
       '<article class="admin-card" data-teacher="' + id + '">' +
         '<div class="admin-card__head">' +
@@ -221,6 +244,7 @@
               '<label>Цена / занятие<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceSingle" value="' + esc(formatPrice(t.priceSingle)) + '"></label>' +
               '<label class="admin-span2">Примечание к цене<input class="admin-input" data-scope="teacher" data-id="' + id + '" data-field="priceNote" value="' + esc(t.priceNote || '') + '" placeholder="например, в месяц · 2 занятия в неделю"></label>' +
             '</div>' +
+            (sole ? '<div class="admin-derive">Одно направление «' + esc(sole.title) + '» — цена повторяется и там.</div>' : '') +
           '</div>' +
         '</div>' +
         '<label class="admin-block">Описание (о педагоге)<textarea class="admin-input" rows="3" data-scope="teacher" data-id="' + id + '" data-field="about">' + esc(t.about || '') + '</textarea></label>' +
@@ -276,6 +300,7 @@
     } else if (field === 'priceMonth' || field === 'priceSingle') {
       item[field] = el.value.trim() === '' ? null : el.value.trim();
       if (el.dataset.scope === 'service') syncPriceToSoleTeacher(item, field);
+      else syncPriceToSoleService(item, field);
     } else {
       item[field] = el.value;
     }
@@ -301,6 +326,7 @@
       item[el.dataset.field] = formatted ? formatted : null;
       el.value = formatted;
       if (el.dataset.scope === 'service') syncPriceToSoleTeacher(item, el.dataset.field);
+      else syncPriceToSoleService(item, el.dataset.field);
       return;
     }
     if (el.matches && el.matches('[data-action="toggle-service"]')) {
