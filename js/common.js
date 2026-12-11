@@ -340,19 +340,41 @@
     });
   }
 
+  /* Педагог-основатель: показываем первым и крупнее остальных. */
+  function leadTeacherId() {
+    const cfg = window.AISTENOK_CONFIG || {};
+    return (cfg.leadTeacher && cfg.leadTeacher.id) || '';
+  }
+
+  function leadTeacherBadge() {
+    const cfg = window.AISTENOK_CONFIG || {};
+    return (cfg.leadTeacher && cfg.leadTeacher.badge) || 'Основатель и руководитель центра';
+  }
+
+  /* Ставим педагога-основателя в начало списка, остальных не двигаем. */
+  function sortTeachers(list) {
+    const arr = (list || []).slice();
+    const id = leadTeacherId();
+    const i = id ? arr.findIndex((t) => t.id === id) : -1;
+    if (i > 0) arr.unshift(arr.splice(i, 1)[0]);
+    return arr;
+  }
+
   /* Универсальная карточка педагога (главная и страница записи). */
   function teacherCard(t) {
     const short = firstSentence(t.about);
     const rest = String(t.about || '').slice(short.length);
     const price = formatPrice(t.priceMonth) || 'По запросу';
     const priceNote = t.priceNote || (t.priceMonth ? '/ месяц' : '');
+    const lead = t.id === leadTeacherId();
     return `
-      <article class="teacher-card reveal">
+      <article class="teacher-card${lead ? ' teacher-card--lead' : ''} reveal">
         <div class="teacher-card__photo">
           <img src="${t.photo}" alt="${escapeHtml(t.name)}" loading="lazy">
           <span class="teacher-card__badge">${escapeHtml(t.role)}</span>
         </div>
         <div class="teacher-card__body">
+          ${lead ? `<span class="teacher-card__eyebrow">${escapeHtml(leadTeacherBadge())}</span>` : ''}
           <h3>${escapeHtml(t.name)}</h3>
           <div class="teacher-role">${escapeHtml(t.role)}</div>
           <p class="teacher-about">${escapeHtml(short)}<span class="teacher-about__rest">${escapeHtml(rest)}</span></p>
@@ -530,6 +552,8 @@
     toIconKey,
     ICON_LIST,
     teacherCard,
+    leadTeacherId,
+    sortTeachers,
     openTeacherModal,
     closeTeacherModal,
     initReveal

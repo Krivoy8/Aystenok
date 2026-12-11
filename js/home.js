@@ -46,7 +46,7 @@
   function renderTeachers() {
     const grid = document.getElementById('teachersGrid');
     if (!grid) return;
-    grid.innerHTML = data.teachers.map((t) => ui.teacherCard(t)).join('');
+    grid.innerHTML = ui.sortTeachers(data.teachers).map((t) => ui.teacherCard(t)).join('');
   }
 
   function renderPrices() {

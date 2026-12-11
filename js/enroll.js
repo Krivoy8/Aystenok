@@ -217,7 +217,7 @@
   function renderEnrollTeachers() {
     const grid = document.getElementById('enrollTeachers');
     if (!grid) return;
-    grid.innerHTML = data.teachers.map((t) => ui.teacherCard(t)).join('');
+    grid.innerHTML = ui.sortTeachers(data.teachers).map((t) => ui.teacherCard(t)).join('');
   }
 
   function setError(field, hasError) { if (field) field.classList.toggle('has-error', hasError); }
