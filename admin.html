@@ -68,6 +68,9 @@
       <div class="crop__stage" id="cropStage">
         <img id="cropImg" alt="">
         <div class="crop__frame" id="cropFrame">
+          <span class="crop__grip" data-grip aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+          </span>
           <span class="crop__handle" data-h="nw"></span>
           <span class="crop__handle" data-h="n"></span>
           <span class="crop__handle" data-h="ne"></span>
@@ -76,6 +79,15 @@
           <span class="crop__handle" data-h="s"></span>
           <span class="crop__handle" data-h="sw"></span>
           <span class="crop__handle" data-h="w"></span>
+        </div>
+      </div>
+      <div class="crop__preview-row">
+        <div class="crop__preview">
+          <canvas id="cropPreview" width="120" height="150"></canvas>
+        </div>
+        <div class="crop__preview-info">
+          <span class="crop__preview-label" id="cropPreviewLabel">Компьютер</span>
+          <span class="crop__preview-hint">Так будет выглядеть фото в карточке.</span>
         </div>
       </div>
       <div class="crop__controls">
@@ -87,7 +99,7 @@
           <button class="admin-btn admin-btn--primary" type="button" id="cropApply">Готово</button>
         </div>
       </div>
-      <div class="crop__hint">Перетаскивайте фото, чтобы сместить кадр, и тяните за края или углы рамки, чтобы обрезать.</div>
+      <div class="crop__hint">Перетаскивайте фото, чтобы сместить кадр, тяните за края или углы рамки, чтобы обрезать. Рамку целиком двигают за значок в её центре.</div>
     </div>
   </div>
 
