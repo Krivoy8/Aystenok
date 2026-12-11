@@ -64,9 +64,19 @@
   <div class="crop" id="crop" hidden>
     <div class="crop__overlay" data-crop-close></div>
     <div class="crop__dialog">
-      <div class="crop__title">Обрезка фото · пропорции 3:4</div>
+      <div class="crop__title">Обрезка фото · масштаб и рамка</div>
       <div class="crop__stage" id="cropStage">
         <img id="cropImg" alt="">
+        <div class="crop__frame" id="cropFrame">
+          <span class="crop__handle" data-h="nw"></span>
+          <span class="crop__handle" data-h="n"></span>
+          <span class="crop__handle" data-h="ne"></span>
+          <span class="crop__handle" data-h="e"></span>
+          <span class="crop__handle" data-h="se"></span>
+          <span class="crop__handle" data-h="s"></span>
+          <span class="crop__handle" data-h="sw"></span>
+          <span class="crop__handle" data-h="w"></span>
+        </div>
       </div>
       <div class="crop__controls">
         <label class="crop__zoom">Масштаб
@@ -77,7 +87,7 @@
           <button class="admin-btn admin-btn--primary" type="button" id="cropApply">Готово</button>
         </div>
       </div>
-      <div class="crop__hint">Перетащите фото, чтобы выбрать область, и подберите масштаб.</div>
+      <div class="crop__hint">Перетаскивайте фото, чтобы сместить кадр, и тяните за края или углы рамки, чтобы обрезать.</div>
     </div>
   </div>
 
