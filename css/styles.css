@@ -823,69 +823,6 @@ h2.section-title {
 /* Кнопка «Подробнее» — только для мобильной версии */
 .teacher-more { display: none; width: 100%; margin-top: 12px; }
 
-/* ============ Цены ============ */
-.prices-panel {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.prices-panel__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 24px 28px;
-  background: linear-gradient(100deg, var(--soft-2), #fff);
-  border-bottom: 1px solid var(--line);
-}
-
-.prices-panel__head h3 { font-size: 20px; font-weight: 900; }
-.prices-panel__head p { font-size: 13px; color: var(--muted); }
-
-.price-table { width: 100%; border-collapse: collapse; }
-
-.price-table th,
-.price-table td {
-  padding: 16px 28px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
-  vertical-align: middle;
-}
-
-.price-table th {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: .07em;
-  color: var(--muted-2);
-  font-weight: 900;
-  background: #fff;
-}
-
-.price-table tr:last-child td { border-bottom: 0; }
-.price-table tbody tr:hover { background: #fcfaff; }
-.price-table td:first-child { font-weight: 800; }
-.price-table td strong { font-weight: 900; white-space: nowrap; }
-.price-table td .muted { color: var(--muted-2); font-size: 13px; }
-
-.price-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: var(--yellow-soft);
-  color: #725613;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.price-note svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
-
 /* ============ Новости ============ */
 .news-grid {
   display: grid;
@@ -1816,16 +1753,6 @@ h2.section-title {
   .float-chip--2 { top: auto; bottom: 21%; right: -1%; }
   .float-chip--4 { display: none; }
   .hero-badge { font-size: 12px; }
-  .price-table { table-layout: fixed; }
-  .price-table th,
-  .price-table td { padding: 12px 10px; font-size: 12.5px; }
-  .price-table th { font-size: 10.5px; letter-spacing: .04em; }
-  .price-table th:nth-child(2),
-  .price-table td:nth-child(2) { display: none; }
-  .price-table td { overflow-wrap: anywhere; }
-  .price-table td strong { white-space: normal; }
-  .prices-panel__head { flex-direction: column; align-items: flex-start; padding: 20px; }
-  .prices-panel__head .btn { width: 100%; }
   .brand-sub { display: none; }
 }
 
