@@ -49,19 +49,6 @@
     grid.innerHTML = ui.sortTeachers(data.teachers).map((t) => ui.teacherCard(t)).join('');
   }
 
-  function renderPrices() {
-    const tbody = document.getElementById('priceTable');
-    if (!tbody) return;
-    tbody.innerHTML = data.services.map((s) => `
-      <tr>
-        <td>${s.title}<br><span class="muted">${s.ages}</span></td>
-        <td><span class="muted">${s.format}</span></td>
-        <td>${s.priceMonth ? `<strong>${ui.formatPrice(s.priceMonth)}</strong>` : '<span class="muted">по запросу</span>'}</td>
-        <td>${s.priceSingle ? `<strong>${ui.formatPrice(s.priceSingle)}</strong>` : '<span class="muted">—</span>'}</td>
-      </tr>
-    `).join('');
-  }
-
   const NEWS_PLACEHOLDER_ICONS = {
     'Мастер-классы': 'palette',
     'Набор': 'backpack',
@@ -168,7 +155,6 @@
     if (!data) return;
     renderServices();
     renderTeachers();
-    renderPrices();
     renderNews();
     /* Сообщаем общим модулям, что элементы перерисованы. */
     document.dispatchEvent(new CustomEvent('aistenok:rendered'));
