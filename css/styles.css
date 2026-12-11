@@ -704,6 +704,10 @@ h2.section-title {
 .teacher-card__photo picture,
 .modal__media picture { display: contents; }
 
+/* Педагоги (кроме основателя): фото компактнее — сверху надпись и лицо, низ обрезается */
+.teacher-card:not(.teacher-card--lead) .teacher-card__photo { aspect-ratio: 1 / 1; }
+.teacher-card:not(.teacher-card--lead) .teacher-card__photo img { object-position: center top; }
+
 .teacher-card:hover .teacher-card__photo img { transform: scale(1.04); }
 
 .teacher-card__body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
