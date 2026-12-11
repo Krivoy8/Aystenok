@@ -702,24 +702,30 @@ h2.section-title {
 
 .teacher-card:hover .teacher-card__photo img { transform: scale(1.04); }
 
-.teacher-card__badge {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .94);
-  box-shadow: 0 8px 20px rgba(58, 37, 122, .16);
-  font-size: 12px;
-  font-weight: 900;
-  color: var(--purple-dark);
-  backdrop-filter: blur(8px);
-}
-
 .teacher-card__body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
 
 .teacher-card h3 { font-size: 19px; line-height: 1.25; font-weight: 900; }
-.teacher-role { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--purple); }
+.teacher-name__patr { font-size: .72em; font-weight: 700; color: var(--muted); }
+
+/* Специализация — цветной тег (пилюля) под именем */
+.teacher-role {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  background: var(--purple-soft);
+  color: var(--purple-dark);
+}
+.role--purple { background: #f1ecff; color: #4c32bd; }
+.role--yellow { background: #fff6db; color: #93640a; }
+.role--teal   { background: #e2faf7; color: #0e8c7f; }
+.role--orange { background: #fff0e6; color: #b3540f; }
+.role--pink   { background: #ffe9f4; color: #b3246e; }
+.role--blue   { background: #e8f0ff; color: #2b56b8; }
 
 .teacher-about { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
@@ -1744,33 +1750,32 @@ h2.section-title {
   .cards-grid, .news-grid { grid-template-columns: 1fr; }
   /* На главной в мобильной версии оставляем только три карточки занятий. */
   #servicesGrid .service-card:nth-child(n+4) { display: none; }
-  /* Педагоги: две колонки с более компактной карточкой */
-  .teachers-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
-  .teacher-card { border-radius: 20px; }
-  .teacher-card__photo { aspect-ratio: 1 / 1; }
-  .teacher-card__badge { left: 10px; bottom: 10px; padding: 5px 10px; font-size: 10.5px; }
-  .teacher-card__body { padding: 14px 14px 16px; }
-  .teacher-card h3 { font-size: 14.5px; }
-  .teacher-role { font-size: 11.5px; }
+  /* Педагоги: одна колонка, фото слева, описание справа */
+  .teachers-grid { grid-template-columns: 1fr; gap: 14px; }
+  .teacher-card { flex-direction: row; border-radius: 20px; align-items: stretch; }
+  .teacher-card__photo { flex: 0 0 40%; aspect-ratio: auto; min-height: 130px; }
+  .teacher-card__body { padding: 14px 16px; }
+  .teacher-card h3 { font-size: 15.5px; line-height: 1.2; }
+  .teacher-name__patr { font-size: .74em; }
+  .teacher-role { font-size: 11px; padding: 4px 10px; margin-top: 7px; }
   .teacher-about { margin-top: 8px; font-size: 12.5px; }
-  .teacher-helps { margin: 12px 0 14px; gap: 6px; }
+  .teacher-helps { margin: 10px 0 12px; gap: 5px; }
   .teacher-helps li { font-size: 11.5px; padding-left: 20px; }
   .teacher-price strong { font-size: 15px; }
-  .teacher-footer { gap: 8px; flex-wrap: wrap; }
+  .teacher-footer { gap: 8px; flex-wrap: wrap; padding-top: 12px; }
   .teacher-footer .btn { flex: 1; }
-  /* Компактная карточка: только 2 главных преимущества и первое предложение описания */
-  .teacher-helps li:nth-child(n+3) { display: none; }
-  .teacher-about__rest { display: none; }
+  /* Компактная карточка: только 2 главных преимущества и первое предложение описания.
+     Правило ограничено карточкой, чтобы в окне «Подробнее» видны все пункты. */
+  .teacher-card .teacher-helps li:nth-child(n+3) { display: none; }
+  .teacher-card .teacher-about__rest { display: none; }
   .teacher-more { display: inline-flex; }
-  /* Карточка основателя на мобильной — вертикально, но заметно крупнее */
-  .teacher-card--lead { flex-direction: column; border-radius: 22px; }
-  .teacher-card--lead .teacher-card__photo { flex: none; aspect-ratio: 4 / 5; min-height: 0; }
-  .teacher-card--lead .teacher-card__body { padding: 18px 18px 20px; }
-  .teacher-card--lead h3 { font-size: 22px; }
-  .teacher-card--lead .teacher-role { font-size: 13px; }
-  .teacher-card--lead .teacher-about { font-size: 13.5px; }
+  /* Карточка основателя на мобильной — тоже горизонтальная, чуть крупнее */
+  .teacher-card--lead .teacher-card__photo { flex: 0 0 36%; min-height: 0; }
+  .teacher-card--lead .teacher-card__body { padding: 16px 18px; }
+  .teacher-card--lead h3 { font-size: 18px; }
+  .teacher-card--lead .teacher-role { font-size: 12px; }
+  .teacher-card--lead .teacher-about { font-size: 13px; }
   .teacher-card--lead .teacher-helps { grid-template-columns: 1fr; }
-  /* На карточке основателя показываем все пункты и полное описание */
   .teacher-card--lead .teacher-helps li:nth-child(n+3) { display: list-item; }
   .teacher-card--lead .teacher-about__rest { display: inline; }
   .teacher-card--lead .teacher-more { display: none; }
