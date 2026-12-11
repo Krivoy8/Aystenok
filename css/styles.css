@@ -769,6 +769,43 @@ h2.section-title {
 .teacher-price strong { display: block; font-size: 19px; font-weight: 900; line-height: 1.1; }
 .teacher-price span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
 
+/* Карточка педагога-основателя — во всю ширину и крупнее остальных */
+.teacher-card--lead {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  border-color: #dcd0ff;
+  box-shadow: 0 18px 46px rgba(76, 50, 189, .14);
+}
+
+.teacher-card--lead .teacher-card__photo {
+  flex: 0 0 34%;
+  aspect-ratio: auto;
+  min-height: 380px;
+}
+
+.teacher-card--lead .teacher-card__body { padding: 34px 40px; }
+.teacher-card--lead h3 { font-size: 30px; }
+.teacher-card--lead .teacher-role { font-size: 15px; }
+.teacher-card--lead .teacher-about { font-size: 15px; max-width: 66ch; }
+.teacher-card--lead .teacher-helps { grid-template-columns: 1fr 1fr; }
+.teacher-card--lead .teacher-price strong { font-size: 24px; }
+.teacher-card--lead .teacher-footer { padding-top: 20px; }
+
+.teacher-card__eyebrow {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 12px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, var(--purple), var(--teal));
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 20px rgba(76, 50, 189, .24);
+}
+
 /* Кнопка «Подробнее» — только для мобильной версии */
 .teacher-more { display: none; width: 100%; margin-top: 12px; }
 
@@ -1725,6 +1762,18 @@ h2.section-title {
   .teacher-helps li:nth-child(n+3) { display: none; }
   .teacher-about__rest { display: none; }
   .teacher-more { display: inline-flex; }
+  /* Карточка основателя на мобильной — вертикально, но заметно крупнее */
+  .teacher-card--lead { flex-direction: column; border-radius: 22px; }
+  .teacher-card--lead .teacher-card__photo { flex: none; aspect-ratio: 4 / 5; min-height: 0; }
+  .teacher-card--lead .teacher-card__body { padding: 18px 18px 20px; }
+  .teacher-card--lead h3 { font-size: 22px; }
+  .teacher-card--lead .teacher-role { font-size: 13px; }
+  .teacher-card--lead .teacher-about { font-size: 13.5px; }
+  .teacher-card--lead .teacher-helps { grid-template-columns: 1fr; }
+  /* На карточке основателя показываем все пункты и полное описание */
+  .teacher-card--lead .teacher-helps li:nth-child(n+3) { display: list-item; }
+  .teacher-card--lead .teacher-about__rest { display: inline; }
+  .teacher-card--lead .teacher-more { display: none; }
   .trust-grid { grid-template-columns: 1fr; }
   .trust-item { border-left: 0; border-bottom: 1px solid var(--line); }
   .trust-item:last-child { border-bottom: 0; }
