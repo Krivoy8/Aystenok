@@ -685,41 +685,9 @@
     }
   });
 
-  /* Карта в подвале: виджет грузится, только когда блок показался на экране.
-     Так карта гарантированно отрисовывается (виджет капризен к загрузке вне экрана). */
-  function initFooterMaps() {
-    const maps = Array.prototype.slice.call(document.querySelectorAll('iframe[data-src]'));
-    if (!maps.length) return;
-
-    const load = (frame) => {
-      if (frame.dataset.src && !frame.getAttribute('src')) {
-        frame.setAttribute('src', frame.dataset.src);
-      }
-    };
-
-    if (!('IntersectionObserver' in window)) {
-      maps.forEach(load);
-      return;
-    }
-
-    /* Виджет Яндекс.Карт не отрисовывается, если грузится вне экрана,
-       поэтому подключаем его, когда карта уже видна (минимум наполовину). */
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-          load(entry.target);
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: [0.5] });
-
-    maps.forEach((frame) => io.observe(frame));
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initReveal();
-    initFooterMaps();
   });
 
   /* Когда страница перерисует карточки после загрузки данных из базы —
