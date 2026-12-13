@@ -685,9 +685,39 @@
     }
   });
 
+  /* Карта в подвале: виджет грузится, только когда блок показался на экране.
+     Так карта гарантированно отрисовывается (виджет капризен к загрузке вне экрана). */
+  function initFooterMaps() {
+    const maps = Array.prototype.slice.call(document.querySelectorAll('iframe[data-src]'));
+    if (!maps.length) return;
+
+    const load = (frame) => {
+      if (frame.dataset.src && !frame.getAttribute('src')) {
+        frame.setAttribute('src', frame.dataset.src);
+      }
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      maps.forEach(load);
+      return;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          load(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '200px 0px' });
+
+    maps.forEach((frame) => io.observe(frame));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initReveal();
+    initFooterMaps();
   });
 
   /* Когда страница перерисует карточки после загрузки данных из базы —
