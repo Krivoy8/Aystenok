@@ -702,14 +702,16 @@
       return;
     }
 
+    /* Виджет Яндекс.Карт не отрисовывается, если грузится вне экрана,
+       поэтому подключаем его, когда карта уже видна (минимум наполовину). */
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
           load(entry.target);
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '200px 0px' });
+    }, { threshold: [0.5] });
 
     maps.forEach((frame) => io.observe(frame));
   }
