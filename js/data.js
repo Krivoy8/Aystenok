@@ -13,11 +13,11 @@ window.AISTENOK = {
   contacts: {
     phone: '8 (951) 184-17-92',
     phoneHref: '+79511841792',
-    address: 'г. Киселёвск, ул. Сандалова, 18 (1 этаж)',
+    address: 'г. Киселёвск, ул. 1 Мая, 25 (1 этаж)',
     addressNote: 'Занятия по предварительной записи',
     vk: 'https://vk.com/club231002199',
     vkName: 'Сообщество «АИСТЁНОК» во ВКонтакте',
-    map: 'https://yandex.ru/maps/?text=Киселёвск%20улица%20Сандалова%2018'
+    map: 'https://yandex.ru/maps/?text=Киселёвск%20улица%201%20Мая%2025'
   },
 
   /* Направления. priceMonth / priceSingle можно менять на свои значения. */
